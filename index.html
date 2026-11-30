@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Architecture Cockpit – Altbau Vintage</title>
+<style>
+  :root {
+    --black: #000000;
+    --ink: #1a1a1a;
+    --grey: #5c5c5c;
+    --line: #d9d9d9;
+    --soft: #f5f5f5;
+    --white: #ffffff;
+    --nav: 248px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--white); color: var(--ink);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16px; line-height: 1.55;
+  }
+  a { color: var(--black); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
+
+  /* Navigation */
+  nav {
+    position: fixed; inset: 0 auto 0 0; width: var(--nav);
+    border-right: 1px solid var(--line); padding: 32px 24px; overflow-y: auto; background: var(--white);
+  }
+  nav .brand { font-weight: 700; font-size: 18px; line-height: 1.2; margin: 0 0 4px; }
+  nav .sub { color: var(--grey); font-size: 13px; margin: 0 0 32px; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li { margin: 0; }
+  nav a {
+    display: block; text-decoration: none; padding: 6px 0; font-size: 15px; color: var(--ink);
+  }
+  nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  nav .group { margin: 20px 0 4px; font-size: 13px; color: var(--grey); }
+  nav .indent a { padding-left: 14px; }
+  nav .later { color: var(--grey); }
+
+  main { margin-left: var(--nav); padding: 56px 64px 96px; max-width: calc(var(--nav) + 900px); }
+  section { display: none; }
+  section.active { display: block; }
+
+  h1 { font-size: 56px; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; font-weight: 800; }
+  h2 { font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 8px; font-weight: 800; }
+  h3 { font-size: 22px; line-height: 1.25; margin: 0; font-weight: 700; }
+  .lead { font-size: 20px; max-width: 46em; margin: 0 0 40px; }
+  .muted { color: var(--grey); }
+  .small { font-size: 13px; }
+
+  blockquote {
+    margin: 0 0 48px; padding: 24px 28px; border: 2px solid var(--black);
+    font-size: 19px; max-width: 46em;
+  }
+  blockquote p { margin: 0; }
+  blockquote footer { margin-top: 12px; font-size: 13px; color: var(--grey); }
+
+  /* Status */
+  .status {
+    display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px;
+    border: 1.5px solid var(--black); border-radius: 999px; white-space: nowrap;
+  }
+  .s-offen { background: var(--white); color: var(--black); }
+  .s-arbeit { background: repeating-linear-gradient(135deg, #fff 0 4px, #d0d0d0 4px 6px); }
+  .s-erste { background: #bdbdbd; }
+  .s-aus { background: var(--black); color: var(--white); }
+
+  /* Status bar: the one memorable element */
+  .statusbar { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; margin: 8px 0 12px; max-width: 900px; }
+  .statusbar a { display: block; height: 64px; border: 1.5px solid var(--black); text-decoration: none; }
+  .statusbar a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--grey); margin: 0 0 32px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--black); vertical-align: -2px; margin-right: 6px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+  th { font-weight: 700; border-bottom: 2px solid var(--black); }
+  .tablewrap { overflow-x: auto; margin: 8px 0 4px; }
+  .tablewrap table { min-width: 720px; font-size: 13.5px; }
+  .tablewrap th, .tablewrap td { padding-right: 10px; }
+  .tablewrap table.canvas { min-width: 560px; }
+  .tablewrap table.narrow { min-width: 0; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 24px; margin: 4px 0 8px; font-size: 14px; }
+  .swatch { display: block; width: 120px; height: 56px; border: 1px solid var(--black); margin-bottom: 8px; }
+  .logo-row { display: flex; gap: 20px; align-items: flex-start; margin: 16px 0; }
+  .logo-row img { flex: none; border: 1px solid var(--line); padding: 8px; background: #fff; }
+  .logo-row p { margin: 0; }
+  table.canvas caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+  table.canvas th[scope="row"] { width: 30%; }
+  .tablewrap th[scope="row"] { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+
+  /* Module cards */
+  .bucket-head { margin: 0 0 40px; }
+  .bucket-head p { margin: 4px 0 0; max-width: 46em; }
+  .module { border-top: 2px solid var(--black); padding: 24px 0 48px; }
+  .module-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 4px; }
+  .question { color: var(--grey); margin: 0 0 20px; font-style: italic; }
+  dl { display: grid; grid-template-columns: 200px 1fr; gap: 0; margin: 0; }
+  dt { font-weight: 700; padding: 12px 16px 12px 0; border-top: 1px solid var(--line); }
+  dd { margin: 0; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+  dd ul, dd ol { margin: 0; padding-left: 20px; }
+  dd li { margin: 2px 0; }
+  dd p { margin: 0 0 8px; }
+  dd p:last-child { margin-bottom: 0; }
+  .prompt {
+    background: var(--soft); padding: 14px 16px; font-size: 14px; white-space: pre-wrap; margin: 0 0 8px;
+    font-family: inherit; border-left: 3px solid var(--black);
+  }
+  .original { font-size: 13px; color: var(--grey); margin: 0 0 14px; }
+  .empty { color: var(--grey); }
+
+  .placeholder { border: 2px dashed var(--line); padding: 48px 32px; max-width: 46em; }
+  .placeholder p { margin: 0 0 6px; }
+
+  figure { margin: 8px 0 16px; }
+  figcaption { font-size: 13px; color: var(--grey); margin-top: 6px; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+
+  .note { font-size: 14px; color: var(--grey); max-width: 46em; margin: 0 0 32px; }
+
+  @media (max-width: 860px) {
+    nav { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { margin-left: 0; padding: 32px 20px 64px; }
+    h1 { font-size: 40px; }
+    dl { grid-template-columns: 1fr; }
+    dt { padding-bottom: 0; }
+    dd { border-top: 0; }
+    .statusbar a { height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    nav { display: none; } main { margin: 0; padding: 0; }
+    section { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<nav aria-label="Cockpit-Navigation">
+  <p class="brand">Altbau Vintage</p>
+  <p class="sub">Business Architecture Cockpit<br>Studentenprojekt, fiktive Marke</p>
+  <ul>
+    <li><a href="#ueberblick">Überblick</a></li>
+    <li class="group">Part 1 · Strategisches Fundament</li>
+    <li class="indent"><a href="#b11">1.1 Market &amp; Category</a></li>
+    <li class="indent"><a href="#b12">1.2 Target &amp; Demand</a></li>
+    <li class="indent"><a href="#b13">1.3 Value &amp; Message</a></li>
+    <li class="indent"><a href="#b14">1.4 Branding</a></li>
+    <li class="group">Weitere Parts</li>
+    <li><a href="#p2" class="later">Part 2 · Commercialization</a></li>
+    <li><a href="#p3" class="later">Part 3 · Growth Engine</a></li>
+    <li class="group">Werkzeuge</li>
+    <li><a href="#werkzeug">Werkzeugkasten</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ===================== ÜBERBLICK ===================== -->
+<section id="ueberblick" aria-labelledby="h-ueberblick">
+  <h1 id="h-ueberblick">Altbau Vintage</h1>
+  <p class="lead">Ein kleiner Vintage-Laden in Berlin-Friedrichshain mit Einzelstücken aus den 70ern bis Y2K zu fairen Preisen – jedes Teil geprüft und gewaschen, nichts vom Tier.</p>
+
+  <blockquote>
+    <p>„Kennst du das? Du findest eine tolle Vintage-Jacke für wenig Geld – und dann siehst du den Fleck. Bei Altbau Vintage passiert das nicht. Wir sind ein kleiner Vintage-Laden in Berlin-Friedrichshain, mit Einzelstücken aus den 70ern bis Y2K. Die Preise sind fair: Schmuck ab 5 €, Jacken für 35 €. Jedes Teil ist gewaschen und von Hand geprüft, und nichts kommt vom Tier. Komm vorbei – oder finde dein Jahrzehnt online.“</p>
+    <footer>Elevator Pitch, 30 Sekunden</footer>
+  </blockquote>
+
+  <h2>Stand der Module</h2>
+  <p class="muted small">Part 1, Strategisches Fundament. Jedes Feld ist ein Modul, von links nach rechts. Stand: 30.11.2026.</p>
+  <div class="statusbar" role="list" aria-label="Status aller Module">
+    <a role="listitem" href="#b11" class="s-aus" title="Marktrecherche: Ausgearbeitet"><span>Marktrecherche: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b11" class="s-aus" title="Wettbewerbsanalyse: Ausgearbeitet"><span>Wettbewerbsanalyse: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b11" class="s-aus" title="Sweet Spot / White Spot: Ausgearbeitet"><span>Sweet Spot / White Spot: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b11" class="s-aus" title="Category &amp; Market Role: Ausgearbeitet"><span>Category &amp; Market Role: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b12" class="s-aus" title="Target Cluster + JTBD: Ausgearbeitet"><span>Target Cluster + JTBD: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b12" class="s-aus" title="Persona + Persona Canvas: Ausgearbeitet"><span>Persona + Persona Canvas: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b12" class="s-aus" title="Customer Demand Psychology: Ausgearbeitet"><span>Customer Demand Psychology: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b13" class="s-aus" title="Value Proposition: Ausgearbeitet"><span>Value Proposition: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b13" class="s-aus" title="Positioning Formula: Ausgearbeitet"><span>Positioning Formula: Ausgearbeitet</span></a>
+    <a role="listitem" href="#b13" class="s-aus" title="Core Message / Elevator Pitch: Ausgearbeitet"><span>Core Message / Elevator Pitch: Ausgearbeitet</span></a>
+    <a role="listitem" href="#m-markenkern" class="s-aus" title="Markenkern: Ausgearbeitet"><span>Markenkern: Ausgearbeitet</span></a>
+    <a role="listitem" href="#m-voice" class="s-aus" title="Brand Voice: Ausgearbeitet"><span>Brand Voice: Ausgearbeitet</span></a>
+    <a role="listitem" href="#m-guidelines" class="s-aus" title="Brand Guidelines: Ausgearbeitet"><span>Brand Guidelines: Ausgearbeitet</span></a>
+  </div>
+  <p class="legend">
+    <span><i class="s-aus"></i>Ausgearbeitet</span>
+    <span><i class="s-erste"></i>Erste Version</span>
+    <span><i class="s-arbeit"></i>In Arbeit</span>
+    <span><i class="s-offen"></i>Offen</span>
+  </p>
+
+  <table>
+    <thead><tr><th>Bucket</th><th>Modul</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1.1 Market &amp; Category</td><td><a href="#m-markt">Marktrecherche</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-wettbewerb">Wettbewerbsanalyse</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-sweet">Sweet Spot / White Spot</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-kategorie">Category &amp; Market Role</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td>1.2 Target &amp; Demand</td><td><a href="#m-cluster">Target Cluster + JTBD</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-persona">Persona + Persona Canvas</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-psych">Customer Demand Psychology</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td>1.3 Value &amp; Message</td><td><a href="#m-value">Value Proposition</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-formel">Positioning Formula</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-core">Core Message / Messaging-Satz / Elevator Pitch</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td>1.4 Branding</td><td><a href="#m-markenkern">Markenkern</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-voice">Brand Voice</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-guidelines">Brand Guidelines</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td>Part 2 und 3</td><td class="muted">Commercialization · Growth Engine</td><td class="muted">folgt nach der Lecture</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:24px">Part 1 ist komplett: alle 13 Module (1.1 bis 1.4) ausgearbeitet und im Cockpit eingetragen. Stärkster Bucket: <strong>1.1 Market &amp; Category</strong>. Nächster Schritt: die wichtigsten Annahmen mit echten Menschen prüfen (Flohmarkt-Gespräche, Instagram-Umfrage). Nach der Branding-Lecture: 1.4 mit der Trainerin abgleichen und das Cockpit in unserem eigenen Design gestalten (Prompt 5). Part 2 und 3 folgen nach ihren Lectures.</p>
+</section>
+
+<!-- ===================== 1.1 ===================== -->
+<section id="b11" aria-labelledby="h-b11">
+  <div class="bucket-head">
+    <p class="muted small">Part 1 · Strategisches Fundament</p>
+    <h2 id="h-b11">1.1 Market &amp; Category</h2>
+    <p>Wo ist Platz für uns?</p>
+  </div>
+
+  <!-- Marktrecherche -->
+  <article class="module" id="m-markt">
+    <div class="module-head"><h3>Marktrecherche</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wie groß ist der Markt, wie entwickelt er sich, was verändert sich gerade?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <ul>
+          <li>Second-Hand-Mode macht in Deutschland bis zu <strong>6 Mrd. € Umsatz</strong> im Jahr (Prognose 2025). Weltweit wächst sie 2,7-mal schneller als Mode insgesamt.</li>
+          <li><strong>43 %</strong> der Deutschen haben schon Second-Hand-Kleidung gekauft, in Berlin <strong>46,5 %</strong>.</li>
+          <li>Kaufgründe: <strong>Geld sparen 64 %</strong>, Nachhaltigkeit 49 %, ausgefallene Stücke 28 % – Qualität nur 12 %.</li>
+          <li>Offline kaufen die Leute am liebsten in <strong>Vintage-Boutiquen (19 %)</strong>. Was bremst: Sorge um Sauberkeit (48 %) und Mängel (45 %).</li>
+          <li>Berlin: 12,4 Mio. Gäste 2025; Friedrichshain-Kreuzberg gehört zu den jüngsten Bezirken (Ø 39,5 Jahre).</li>
+        </ul>
+        <p style="margin-top:12px"><strong>Trends:</strong> Second-Hand ist fest etabliert · Online wächst, aber das Vertrauen fehlt · Retro (90er, Y2K) ist in · Jüngere achten mehr aufs Material · Risiko: Preisdruck durch Vinted und Fast Fashion.</p>
+        <p><strong>Warum jetzt:</strong> Second-Hand ist kein Hype mehr (2 von 3 Käufer:innen seit über 3 Jahren dabei), online fehlt das Vertrauen, und Retro ist gerade gefragt. Ein geprüfter Laden mit fairen Preisen trifft genau diesen Moment.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Mit Claude Marktgröße und Trends recherchiert (Welt, Deutschland, Berlin).</li>
+        <li>Nach Feedback der Trainerin vertieft: die momox-Studie (5.000 Befragte) Folie für Folie ausgewertet.</li>
+        <li>Zahlen zu Berlin, Bezirk, Tourismus und Ernährung ergänzt.</li>
+        <li>Grobes Marktpotenzial geschätzt und Folgen für unsere Strategie abgeleitet.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd><ul>
+        <li><a href="https://momox.biz/images/Pressemitteilungen/momox%20Second%20Hand%20Report%20fashion%202024_final.pdf">momox Second Hand Fashion Report 2024</a> (Civey, 5.000 Befragte)</li>
+        <li><a href="https://www.pwc.de/de/pressemitteilungen/2023/secondhand-mode-im-aufwind-umsatz-steigt-bis-2025-auf-bis-zu-6-milliarden-euro.html">PwC: Secondhand-Mode bis zu 6 Mrd. €</a></li>
+        <li><a href="https://www.thredup.com/resale/2025">thredUp Resale Report 2025</a></li>
+        <li><a href="https://fashionunited.de/nachrichten/business/vinted-steigert-jahresumsatz-um-38-prozent/2026040966202">FashionUnited: Vinted +38 %</a></li>
+        <li><a href="https://www.berlin.de/sen/web/presse/pressemitteilungen/2026/pressemitteilung.1644631.php">Tourismusbilanz Berlin 2025</a> · <a href="https://www.statistik-berlin-brandenburg.de/presse/2026/128-durchschnittsalter-berlin-brandenburg-2025">Amt für Statistik: Durchschnittsalter</a></li>
+        <li><a href="https://yougov.com/en-us/articles/55778-what-concerns-do-americans-have-about-buying-second-hand-clothes">YouGov: Sorgen beim Second-Hand-Kauf</a> (USA)</li>
+      </ul></dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Websuche · Web-Fetch (PDF der momox-Studie ausgelesen) · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Marktforscherin für Mode und Handel.
+KONTEXT: Altbau Vintage ist ein fiktiver Vintage-Laden in Berlin-Friedrichshain (70er bis Y2K, jedes Teil geprüft, nichts vom Tier). Meine Trainerin möchte, dass ich tiefer recherchiere.
+AUFGABE: Recherchiere Marktgröße und Entwicklung von Second-Hand-Mode (Welt, Deutschland, Berlin), wer kauft und warum, was vom Kauf abhält und welche Trends es gibt.
+FORMAT: Tabelle mit Zahl und Quelle, 5 bis 6 Trends mit Chance oder Risiko, Fazit für Altbau Vintage.
+REGELN: Keine Zahl ohne Quelle. Eigene Einschätzungen als [Annahme] markieren. Einfache Sprache.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „she told me to just go a little bit further deeper in our research before the presentation time, can you do maybe do more research regarding market analyse and sweet/white spot?“</p>
+      </dd>
+      <dt>Wo liegt's</dt>
+      <dd>Obsidian-Vault: <code>notizen/marktrecherche-markt-trends.md</code> · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt>
+      <dd>Eine deutsche Studie zu Kaufbarrieren (Hygiene, Geruch) finden – bisher nur Zahlen aus den USA.</dd>
+      <dt>Status</dt>
+      <dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <!-- Wettbewerbsanalyse -->
+  <article class="module" id="m-wettbewerb">
+    <div class="module-head"><h3>Wettbewerbsanalyse</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wer löst das Problem heute, und wie gut?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p>Die günstigen Anbieter prüfen wenig, die geprüften sind teuer. Tierfrei gibt es nur als neue Mode (DearGoods). Kein Wettbewerber ist geprüft, günstig und tierfrei zugleich. Unsere Schwäche: weniger Auswahl als Humana und Vinted, und wir sind noch unbekannt.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Wettbewerber</th><th>Art</th><th>Angebot</th><th>Preis</th><th>Positionierung</th><th>Kanäle</th><th>Stärke</th><th>Schwäche</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Humana Frankfurter Tor</strong></td><td>direkt</td><td>Second-Hand-Kaufhaus, 5 Etagen, Vintage oben</td><td>günstig bis mittel</td><td>große Auswahl, gemeinnützig</td><td>Laden, Website</td><td>riesige Auswahl, bekannt</td><td>langes Suchen, nicht jedes Teil geprüft, Leder und Wolle</td></tr>
+              <tr><td><strong>SALT Berlin</strong></td><td>direkt</td><td>kuratierte Designer-Second-Hand</td><td>teuer</td><td>Luxus-Second-Hand</td><td>Laden, Instagram</td><td>hohe Qualität, schöner Laden</td><td>hohe Preise, Ledertaschen</td></tr>
+              <tr><td><strong>Blank Vintage</strong></td><td>direkt</td><td>viel 80er und 90er</td><td>sehr günstig</td><td>günstiges Vintage</td><td>Laden</td><td>sehr günstig, passende Epochen</td><td>wenig Prüfung</td></tr>
+              <tr><td><strong>Rocking Chair Vintage</strong></td><td>direkt</td><td>50er-Kleider, Schmuck</td><td>mittel bis teuer</td><td>liebevoll kuratiertes Vintage</td><td>Laden</td><td>echtes, kuratiertes Vintage</td><td>andere Epoche, teurer</td></tr>
+              <tr><td><strong>Flohmärkte</strong> (RAW, Boxhagener Platz)</td><td>indirekt</td><td>alles Mögliche</td><td>sehr günstig</td><td>Erlebnis und Schnäppchen</td><td>vor Ort, am Wochenende</td><td>Spaß, günstig, viele Tourist:innen</td><td>nur am Wochenende, niemand prüft</td></tr>
+              <tr><td><strong>Vinted</strong></td><td>indirekt</td><td>privat an privat</td><td>sehr günstig</td><td>größter Online-Marktplatz</td><td>App, Website</td><td>riesige Auswahl, bequem</td><td>nicht anprobieren, keine Prüfung, Versand</td></tr>
+              <tr><td><strong>Sellpy</strong></td><td>indirekt</td><td>eingesammelte Second-Hand, nur online</td><td>günstig</td><td>bequem und geprüft online</td><td>Online-Shop, App</td><td>geprüft und günstig</td><td>kein Laden, kein Erlebnis</td></tr>
+              <tr><td><strong>DearGoods</strong></td><td>indirekt</td><td>neue vegane Mode</td><td>teuer</td><td>Deutschlands erster veganer Modeladen</td><td>Laden (Prenzlauer Berg), Online-Shop</td><td>komplett tierfrei</td><td>nur neue Mode, teuer, nicht im Kiez</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">Preise, Kanäle, Stärken und Schwächen: unsere Einschätzung aus der Online-Recherche.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Vintage- und Second-Hand-Anbieter in und um Friedrichshain gesucht (Reiseführer, Stadtportale, Yelp).</li>
+        <li>Online-Anbieter (Vinted, Sellpy) und Flohmärkte als indirekte Wettbewerber ergänzt.</li>
+        <li>Bei der Vertiefung gezielt nach tierfreien Läden gesucht und DearGoods gefunden.</li>
+        <li>Alle nach Angebot, Preis, Positionierung, Kanälen, Stärke und Schwäche verglichen.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd><ul>
+        <li><a href="https://www.berlintourism.org/berlin-thrift-vintage-shopping-guide/">Berlin Thrift &amp; Vintage Shopping Guide 2026</a></li>
+        <li><a href="https://theculturetrip.com/europe/germany/berlin/articles/the-best-vintage-stores-and-boutiques-in-berlin">Culture Trip: Vintage-Läden in Berlin</a></li>
+        <li><a href="https://www.top10berlin.de/en/location/salt-berlin">Top10 Berlin: SALT</a> · <a href="https://www.visitberlin.de/en/picknweight">visitBerlin: Picknweight</a></li>
+        <li><a href="https://www.visitberlin.de/de/deargoods">visitBerlin: DearGoods</a></li>
+        <li><a href="https://www.yelp.com/search?find_desc=Vintage&amp;find_loc=Friedrichshain,+Berlin">Yelp: Vintage in Friedrichshain</a></li>
+      </ul></dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Websuche · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Wettbewerbsanalystin für den Einzelhandel.
+KONTEXT: Altbau Vintage ist ein fiktiver Vintage-Laden in Berlin-Friedrichshain mit geprüften Teilen aus den 70ern bis Y2K, fairen Preisen und nichts vom Tier.
+AUFGABE: Finde 5 bis 8 direkte und indirekte Wettbewerber in und um Friedrichshain, auch online. Vergleiche sie mit uns.
+FORMAT: Tabelle mit Angebot, Preis, Positionierung, Kanälen, Stärke und Schwäche. Danach: Was ist ähnlich, was anders, wo sind wir schwächer?
+REGELN: Nur echte Anbieter mit Quelle. Preise und Einschätzungen als Annahme markieren.</p>
+        <p class="original">Original auf Englisch im Chat vom 27.11.2026 (nicht wörtlich gespeichert); vertieft am 30.11.2026 mit dem Prompt aus der Marktrecherche.</p>
+      </dd>
+      <dt>Wo liegt's</dt>
+      <dd>Obsidian-Vault: <code>notizen/marktrecherche-wettbewerb.md</code> · Claude-Code-Sitzungen vom 27.11. und 30.11.2026</dd>
+      <dt>Nächster Schritt</dt>
+      <dd>Alle Läden auf Google Maps prüfen (noch offen? Öffnungszeiten?) und 2 bis 3 davon besuchen, um echte Preise zu notieren.</dd>
+      <dt>Status</dt>
+      <dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <!-- Sweet Spot -->
+  <article class="module" id="m-sweet">
+    <div class="module-head"><h3>Sweet Spot / White Spot</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wo treffen unsere Stärken auf echten Bedarf, und welche Lücke lässt der Markt offen?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p><strong>Sweet Spot:</strong> Einzelstücke aus den 70ern bis Y2K zu fairen Preisen – jedes Teil geprüft und gewaschen.</p>
+        <p><strong>White Spot:</strong> Geprüftes, faires und tierfreies Vintage – das gibt es in Friedrichshain noch nicht.</p>
+        <p>Der Preis steht vorne, weil er für 64 % der Grund Nr. 1 ist. „Geprüft und gewaschen“ ist der Beweis, der die größte Angst wegnimmt.</p>
+        <figure>
+          <svg viewBox="0 0 640 400" width="100%" style="max-width:640px" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">Positionierungs-Map</title>
+            <desc id="map-desc">Zwei Achsen: Preis von günstig bis teuer und Prüfung von wenig bis viel. Altbau Vintage liegt oben links: günstig und geprüft. Ringe markieren Anbieter ohne Tierisches: Altbau Vintage und DearGoods.</desc>
+            <rect x="60" y="20" width="560" height="320" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <line x1="340" y1="20" x2="340" y2="340" stroke="#bbb" stroke-dasharray="4 4"/>
+            <line x1="60" y1="180" x2="620" y2="180" stroke="#bbb" stroke-dasharray="4 4"/>
+            <rect x="70" y="30" width="250" height="120" fill="#efefef"/>
+            <text x="80" y="140" font-size="12" font-style="italic" fill="#5c5c5c">Lücke: geprüft UND günstig</text>
+            <text x="60" y="362" font-size="13" fill="#5c5c5c">günstig</text>
+            <text x="340" y="362" font-size="13" font-weight="700" text-anchor="middle">Preis</text>
+            <text x="620" y="362" font-size="13" fill="#5c5c5c" text-anchor="end">teuer</text>
+            <text x="22" y="180" font-size="13" font-weight="700" text-anchor="middle" transform="rotate(-90 22 180)">geprüft / kuratiert</text>
+            <text x="48" y="30" font-size="11" fill="#5c5c5c" text-anchor="end">viel</text>
+            <text x="48" y="340" font-size="11" fill="#5c5c5c" text-anchor="end">wenig</text>
+            <!-- Altbau Vintage -->
+            <circle cx="128" cy="71" r="17" fill="none" stroke="#000" stroke-width="2"/>
+            <circle cx="128" cy="71" r="11" fill="#000"/>
+            <text x="152" y="76" font-size="15" font-weight="700">Altbau Vintage</text>
+            <!-- DearGoods -->
+            <circle cx="463" cy="129" r="14" fill="none" stroke="#000" stroke-width="2"/>
+            <circle cx="463" cy="129" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/>
+            <text x="444" y="133" font-size="12" text-anchor="end">DearGoods (neue Mode)</text>
+            <!-- others -->
+            <circle cx="542" cy="71" r="7" fill="#5c5c5c"/><text x="534" y="58" font-size="12" text-anchor="end">SALT Berlin</text>
+            <circle cx="407" cy="174" r="7" fill="#5c5c5c"/><text x="419" y="178" font-size="12">Rocking Chair</text>
+            <circle cx="508" cy="212" r="7" fill="#5c5c5c"/><text x="520" y="216" font-size="12">Sir Henri</text>
+            <circle cx="262" cy="161" r="7" fill="#9a9a9a"/><text x="274" y="165" font-size="12">Sellpy (online)</text>
+            <circle cx="116" cy="199" r="7" fill="#5c5c5c"/><text x="128" y="203" font-size="12">Blank Vintage</text>
+            <circle cx="245" cy="231" r="7" fill="#5c5c5c"/><text x="257" y="235" font-size="12">Humana</text>
+            <circle cx="138" cy="276" r="7" fill="#9a9a9a"/><text x="150" y="280" font-size="12">Vinted (online)</text>
+            <circle cx="94" cy="314" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><text x="106" y="318" font-size="12">Flohmärkte</text>
+          </svg>
+          <figcaption>Positionierungs-Map: Preis × Prüfung. Dunkle Punkte = Laden, helle = online, weißer Punkt = Markt bzw. neue Mode. Ring = nichts vom Tier. Eigene Einschätzung.</figcaption>
+        </figure>
+        <table style="max-width:760px">
+          <thead><tr><th>Mögliche Lücke</th><th>Gibt es das schon?</th><th>Nachfrage</th><th>Bewertung</th></tr></thead>
+          <tbody>
+            <tr><td>Geprüftes und günstiges Vintage im Laden</td><td>Nein</td><td>groß (Geld sparen 64 %, Sorge um Sauberkeit 48 %)</td><td><strong>Haupt-Lücke</strong></td></tr>
+            <tr><td>Tierfreies Vintage</td><td>Nur als neue Mode (DearGoods)</td><td>klein, wachsend (Gen Z 16 % vegetarisch/vegan)</td><td>Extra, macht uns besonders</td></tr>
+            <tr><td>Fokus 70er bis Y2K</td><td>Ja (Blank Vintage u. a.)</td><td>mittel</td><td>keine Lücke, nur Teil unseres Stils</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px"><strong>Ehrliche Frage – warum gibt es das noch nicht?</strong> Prüfen kostet Zeit und Geld, und „nichts vom Tier“ macht das Angebot kleiner, vor allem im Winter. Unsere Antwort: günstiger Einkauf über Tausch &amp; Kauf, ein schneller 5-Punkte-Check und gezielt Strick aus Baumwolle.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Drei Kreise gefüllt: was Kund:innen wollen (mit Zahlen), was wir gut können, was andere nicht bieten.</li>
+        <li>Alle Wettbewerber in 5 Punkten geprüft (günstig, geprüft, nichts vom Tier, 70er–Y2K, Friedrichshain).</li>
+        <li>Mögliche Lücken nach „gibt es schon?“ und „Nachfrage?“ bewertet.</li>
+        <li>Den Sweet Spot nach der Studie angepasst: Preis zuerst, „geprüft“ als Beweis.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>momox Second Hand Fashion Report 2024 · YouGov · eigene Wettbewerbsanalyse (siehe oben)</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Websuche · pptx-Skill (Map und Folien für die Präsentation)</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Strategin für Markenpositionierung.
+KONTEXT: Altbau Vintage (fiktiver Vintage-Laden, Friedrichshain). Meine Marktrecherche und Wettbewerbsanalyse liegen in diesem Projekt.
+AUFGABE: Finde unseren Sweet Spot (Kundenwunsch × unsere Stärken × was andere nicht bieten) und prüfe, ob unsere vermutete Marktlücke wirklich offen ist.
+FORMAT: Sweet Spot in einem Satz, White Spot in einem Satz, Positionierungs-Map mit zwei Achsen, Tabelle der möglichen Lücken mit Bewertung, ehrliche Risiken.
+REGELN: Mit Zahlen aus der Recherche belegen. Sag mir auch, warum es die Lücke vielleicht noch nicht gibt.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „can you do maybe do more research regarding market analyse and sweet/white spot?“</p>
+      </dd>
+      <dt>Wo liegt's</dt>
+      <dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 01) · Präsentation <code>praesentation/Altbau-Vintage-Strategie.pptx</code> · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt>
+      <dd>Die Lücke testen: Instagram-Umfrage („Preis, Qualität oder nichts vom Tier?“) und 10 kurze Gespräche auf dem Flohmarkt am Boxhagener Platz.</dd>
+      <dt>Status</dt>
+      <dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <!-- Category -->
+  <article class="module" id="m-kategorie">
+    <div class="module-head"><h3>Category &amp; Market Role</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">In welchem „Regal“ stehen wir, und welche Rolle spielen wir dort?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <ul>
+          <li><strong>Kategorie:</strong> Vintage- und Second-Hand-Laden. Damit vergleicht man uns mit Humana, Flohmärkten und Vinted – das wollen wir so.</li>
+          <li><strong>Bewusst nicht</strong> „veganer Laden“: „100 % vegan“ können wir bei Second-Hand nicht für jedes Teil beweisen (fehlende Etiketten, Mischstoffe). Stattdessen: <strong>„Nichts vom Tier“</strong> – kein Leder, keine Wolle, nichts anderes vom Tier, so gut wir können.</li>
+          <li><strong>Marktrolle:</strong> Nischen-Spezialist. Die Großen (Humana, Vinted) gewinnen über Masse, wir über faire Preise und Vertrauen: weniger Teile, aber jedes geprüft.</li>
+          <li>Kurz: <strong>„Kurator statt Kleiderberg.“</strong></li>
+        </ul>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Gefragt: Mit wem vergleichen uns die Kund:innen? (Regel 2 aus der Übung „Positionierung auf einen Satz“)</li>
+        <li>„Veganer Laden“ als Kategorie verworfen – Feedback der Trainerin am 27.11.2026.</li>
+        <li>Rolle aus der Wettbewerbsanalyse abgeleitet: kein Marktführer, sondern Spezialist.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Übung „Positionierung auf einen Satz“ (Kurs, 25.11.2026) · Feedback der Trainerin · eigene Wettbewerbsanalyse</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Google Drive (Kursunterlagen) · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist erfahrene Markenstrategin.
+KONTEXT: Altbau Vintage, fiktiver Vintage-Laden in Friedrichshain. Marktrecherche, Wettbewerbsanalyse und Sweet Spot sind fertig. Feedback der Trainerin: nicht „vegan“ als Kategorie, Fokus auf Vintage und Second-Hand.
+AUFGABE: Bestimme unsere Kategorie und unsere Rolle im Markt und erkläre, warum genau diese.
+FORMAT: Kategorie in einem Satz, Rolle in einem Satz, je 2 bis 3 Gründe, ein kurzer Merksatz.
+REGELN: Die Kategorie entscheidet, womit man uns vergleicht. Nichts versprechen, was wir nicht beweisen können.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „we will do the rest now until the end of core message then give me a small power point presentation regarding this 8 point for me to tell to class“</p>
+      </dd>
+      <dt>Wo liegt's</dt>
+      <dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 02) · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt>
+      <dd>In der Klasse testen: „Mit welchem Laden würdet ihr uns vergleichen?“ – passt die Antwort zu unserer Kategorie?</dd>
+      <dt>Status</dt>
+      <dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ===================== 1.2 ===================== -->
+<section id="b12" aria-labelledby="h-b12">
+  <div class="bucket-head">
+    <p class="muted small">Part 1 · Strategisches Fundament</p>
+    <h2 id="h-b12">1.2 Target &amp; Demand</h2>
+    <p>Für wen, und was bringt sie zum Kauf?</p>
+  </div>
+  <article class="module" id="m-cluster">
+    <div class="module-head"><h3>Target Cluster + JTBD</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Welche Gruppen haben das Problem, und welchen Job wollen sie erledigt haben?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p>Wir konzentrieren uns auf <strong>zwei Cluster</strong>: umweltbewusste Berliner:innen (Hauptcluster, kommen immer wieder) und Tourist:innen (kaufen einmal, aber viele: 12,4 Mio. Gäste in Berlin, 41 % aus dem Ausland). Kernalter bei beiden: ca. 25–39 Jahre.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Cluster</th><th>Situation</th><th>Funktionaler Job</th><th>Emotionaler Job</th><th>Sozialer Job</th></tr></thead>
+            <tbody>
+              <tr><td><strong>A · Umweltbewusste Berliner:innen</strong><br>z. B. Lena, 27</td><td>Ein Anlass steht an (Party, Date, neuer Job) oder der Kleiderschrank wirkt langweilig. Das Budget ist knapp, Fast Fashion will sie nicht.</td><td>Schöne Vintage-Teile zum fairen Preis finden, ohne Mängel und ohne lange Suche.</td><td>Sich gut fühlen, weil die Kleidung zu den eigenen Werten passt.</td><td>Den eigenen Stil zeigen und nicht aussehen wie alle.</td></tr>
+              <tr><td><strong>B · Tourist:innen</strong><br>z. B. Tom, 31, aus London</td><td>Zwei bis vier Tage in Berlin, Spaziergang durch Friedrichshain (East Side Gallery, RAW, Boxhagener Platz). Wenig Zeit, kein Plan, wo es gute Läden gibt.</td><td>Schnell einen guten Vintage-Laden finden und dort ein passendes Teil kaufen.</td><td>Ein echtes Stück Berlin mit nach Hause nehmen.</td><td>Zu Hause eine Geschichte erzählen: „Das habe ich in Berlin gefunden.“</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Bewusst nicht als eigenes Cluster:</strong> Menschen, die ein Geschenk suchen – sie kommen aus beiden Clustern und brauchen dasselbe (Gutschein, Schmuck ab 5 €).</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Aus der Marktrecherche abgeleitet, wer Second-Hand kauft (Alter, Kaufgründe) und wer nach Friedrichshain kommt (Tourismus).</li>
+        <li>Zwei Cluster gewählt statt vier, damit die Botschaft klar bleibt.</li>
+        <li>Pro Cluster die drei Jobs nach dem Muster „Wenn …, will ich …, damit …“ geschrieben.</li>
+        <li>Pro Cluster die Situation ergänzt, in der der Job entsteht.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd><a href="https://momox.biz/images/Pressemitteilungen/momox%20Second%20Hand%20Report%20fashion%202024_final.pdf">momox Second Hand Fashion Report 2024</a> (Alter, Kaufgründe) · <a href="https://www.berlin.de/sen/web/presse/pressemitteilungen/2026/pressemitteilung.1644631.php">Tourismusbilanz Berlin 2025</a> · <a href="https://www.statistik-berlin-brandenburg.de/presse/2026/128-durchschnittsalter-berlin-brandenburg-2025">Amt für Statistik: Durchschnittsalter</a> · JTBD-Methode aus dem Kurs</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Websuche · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Strategin für Zielgruppen im Einzelhandel.
+KONTEXT: Altbau Vintage, fiktiver Vintage-Laden in Berlin-Friedrichshain. Meine Marktrecherche liegt in notizen/marktrecherche-markt-trends.md.
+AUFGABE: Leite 2 bis 4 Zielgruppen-Cluster ab. Schreibe pro Cluster den funktionalen, emotionalen und sozialen Job („Wenn …, will ich …, damit …“) und die Situation, in der der Job entsteht.
+FORMAT: Tabelle Cluster | Situation | funktional | emotional | sozial, dazu eine Beispiel-Person pro Cluster.
+REGELN: Nur Cluster, die zur Recherche passen. Lieber wenige und klar. Einfache Sprache.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „we will do the rest now until the end of core message“ – vervollständigt am selben Tag: „we need to finish 1.2 target and demand and also 1.3 value and message in cockpit“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 03) · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt><dd>Bei den Gesprächen auf dem Flohmarkt fragen, ob die Situationen stimmen (Anlass, Spaziergang).</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-persona">
+    <div class="module-head"><h3>Persona + Persona Canvas</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wer ist der typische Mensch hinter unserem wichtigsten Cluster?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p>Lena, 27, Junior UX-Designerin, wohnt in einer WG im Boxhagener Kiez. Sie will Vintage zum fairen Preis, ohne Flecken und ohne lange Suche – und ohne Tierisches. Größte Bremse: die Angst vor Schmutz und Mängeln. Die Canvas ist komplett ausgefüllt. Als Nächstes prüfe ich drei Punkte mit echten Menschen.</p>
+        <div class="tablewrap">
+          <table class="canvas">
+            <caption>Persona Canvas: Lena (Cluster A · Umweltbewusste Berliner:innen)</caption>
+            <tbody>
+              <tr><th scope="row">Name und Kurzbeschreibung</th><td>Lena, 27, Junior UX-Designerin in einem Berliner Start-up. WG im Altbau, Boxhagener Kiez. Seit drei Jahren Vegetarierin, verzichtet auch bei Kleidung möglichst auf Tierisches – ohne andere zu belehren.</td></tr>
+              <tr><th scope="row">Cluster</th><td>A · Umweltbewusste Berliner:innen</td></tr>
+              <tr><th scope="row">Lebens- und Arbeitssituation</th><td>Vollzeit, normales Gehalt, hohe Miete. Ca. 50–80 € im Monat für Kleidung [Annahme]. Sonntags oft auf dem Flohmarkt am Boxhagener Platz.</td></tr>
+              <tr><th scope="row">Job to be done</th><td><strong>Funktional:</strong> schöne Vintage-Teile zum fairen Preis finden, ohne Mängel und ohne lange Suche.<br><strong>Emotional:</strong> sich gut fühlen, weil die Kleidung zu ihren Werten passt.<br><strong>Sozial:</strong> den eigenen Stil zeigen und nicht aussehen wie alle.</td></tr>
+              <tr><th scope="row">Auslöser</th><td>Ein Anlass (Geburtstag, erstes Date, neuer Job), ein Friday-Drop-Teil auf Instagram oder Frust nach einem Fehlkauf auf Vinted.</td></tr>
+              <tr><th scope="row">Schmerzen</th><td>Vinted: sieht in echt anders aus, kein Anprobieren, Versand dauert. Humana: langes Suchen, einmal zu Hause einen Fleck entdeckt. Fehlende Etiketten: Ist Wolle oder Leder drin? Schlechtes Gewissen bei Fast Fashion.</td></tr>
+              <tr><th scope="row">Gewinne</th><td>Einzelstück, das niemand sonst hat · fairer Preis · Sicherheit: sauber, ganz, nichts vom Tier · Anprobieren · Komplimente · Teil der Kiez-Szene.</td></tr>
+              <tr><th scope="row">Einwände und Kaufbarrieren</th><td>„Ist das wirklich sauber?“ (48 %) · „Hat das Mängel?“ (45 %) · „Zu teuer für mich?“ · „Steckt doch Wolle drin?“ · „Den Laden kenne ich nicht.“ · Öffnungszeiten vs. Arbeitstag [Annahme].</td></tr>
+              <tr><th scope="row">Wer entscheidet mit?</th><td>Nutzt, zahlt und entscheidet selbst. Einfluss: beste Freundin, Instagram/TikTok, Google-Bewertungen.</td></tr>
+              <tr><th scope="row">Wo informiert sie sich?</th><td>Instagram- und TikTok-Reels, Google Maps, beste Freundin. Teilt ihre Funde in Instagram-Stories.</td></tr>
+              <tr><th scope="row">Typisches Zitat</th><td>„Ich will was, das sonst keiner hat – aber ich hab keine Lust, zwei Stunden zu wühlen und dann zu Hause einen Fleck zu finden.“</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>3 Punkte, die ich mit echten Menschen prüfe:</strong></p>
+        <ol>
+          <li>Was ist wichtiger – Preis oder Prüfung?</li>
+          <li>Ist „Nichts vom Tier“ ein Kaufgrund oder nur ein Bonus?</li>
+          <li>Würde der Friday Drop Lena jede Woche in den Laden holen?</li>
+        </ol>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Cluster A, Jobs und Kaufpsychologie aus meinen Analysen 03 und 04 als Basis genommen.</li>
+        <li>Claude hat mir mit Prompt 3 fünf Fragen gestellt (Alter und Beruf, Haltung zu Tierischem, wo sie heute kauft, Auslöser, Informationsquellen) – mit Vorschlägen, die ich bestätigt habe.</li>
+        <li>Die Canvas mit allen Feldern aus der Vorlage ausgefüllt, Zahlen aus der Marktrecherche eingesetzt, Annahmen markiert.</li>
+        <li>Drei Punkte festgelegt, die ich mit echten Menschen prüfe.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Analysen (Cluster, JTBD, Kaufpsychologie) · <a href="https://momox.biz/images/Pressemitteilungen/momox%20Second%20Hand%20Report%20fashion%202024_final.pdf">momox Second Hand Fashion Report 2024</a> · <a href="https://yougov.com/en-us/articles/55778-what-concerns-do-americans-have-about-buying-second-hand-clothes">YouGov: Sorgen beim Second-Hand-Kauf</a> · Persona-Canvas-Vorlage aus dem Kurs</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist UX-Researcherin.
+KONTEXT: Altbau Vintage ist ein fiktiver Vintage-Laden in Berlin-Friedrichshain (70er bis Y2K, geprüft und gewaschen, faire Preise, nichts vom Tier). Mein wichtigster Cluster: umweltbewusste Berliner:innen, Beispiel-Person Lena, 27.
+AUFGABE: Stell mir zuerst höchstens 5 Fragen. Fülle danach die Persona Canvas für Lena aus.
+FORMAT: Alle Felder der Vorlage (Name, Cluster, Lebenssituation, Job to be done, Auslöser, Schmerzen, Gewinne, Einwände, wer entscheidet, Informationsquellen, Zitat) + 3 Punkte, die ich mit echten Menschen prüfen soll.
+REGELN: Realistisch und konkret, vor allem bei Schmerzen und Einwänden. Keine Zahl ohne Quelle, Annahmen markieren.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „ok lets start“ – und nach den 5 Fragen: „ok answer are fine“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/persona-lena.md</code> · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt><dd>Die 3 Punkte prüfen: 5–10 kurze Gespräche auf dem Flohmarkt am Boxhagener Platz und eine Instagram-Umfrage. Optional: eine zweite Persona für Tourist:innen (Tom).</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-psych">
+    <div class="module-head"><h3>Customer Demand Psychology</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Was löst Nachfrage aus, was bremst sie, was muss jemand glauben, um zu kaufen?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p>Der wichtigste Moment ist der <strong>Zweifel</strong>: 48 % sorgen sich um Sauberkeit, 45 % um Mängel. Wer den Zweifel wegnimmt, gewinnt. Deshalb muss „geprüft“ sichtbar sein. Der stärkste Kaufgrund bleibt aber der Preis (64 %).</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th></th><th>A · Umweltbewusste Berliner:innen</th><th>B · Tourist:innen</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Auslöser</th><td>Ein Anlass (Party, Date, neuer Job) · ein Teil im Friday Drop auf Instagram · Frust nach einem Fehlkauf auf Vinted oder bei Fast Fashion</td><td>Am Laden vorbeilaufen · Google-Maps-Suche „vintage near me“ · Tipp vom Hostel oder Hotel · ein Reel vor der Reise</td></tr>
+              <tr><th scope="row">Motive</th><td>Geld sparen (64 %) · Nachhaltigkeit (49 %) · besondere Teile (28 %) · nichts vom Tier</td><td>Souvenir mit Geschichte · Retro-Trend (90er, Y2K) · Einkaufen als Teil des Berlin-Erlebnisses</td></tr>
+              <tr><th scope="row">Ängste und Einwände</th><td>„Ist das sauber?“ (48 %) · „Hat das Mängel?“ (45 %) · „Steckt doch Wolle drin?“ · „Zu teuer für mich?“</td><td>„Ist das eine Touristenfalle?“ · „Ist der Preis fair?“ · „Passt das noch in meinen Koffer?“ [Annahme]</td></tr>
+              <tr><th scope="row">Kaufbarrieren</th><td>Kennt den Laden noch nicht · Öffnungszeiten vs. Arbeitstag [Annahme] · Vinted ist bequemer</td><td>Wenig Zeit · kennt keine guten Läden · Flohmärkte nur am Wochenende · Sprache [Annahme: im Laden geht Englisch]</td></tr>
+              <tr><th scope="row">Wer entscheidet?</th><td>Sie selbst. Einfluss: beste Freundin, Instagram/TikTok, Google-Bewertungen</td><td>Er selbst, oft zusammen mit der Reisebegleitung. Einfluss: Google-Bewertungen, Reiseführer, Hostel-Tipps</td></tr>
+              <tr><th scope="row">Was muss sie/er glauben?</th><td>„Hier finde ich schnell etwas Schönes, das sauber ist und in mein Budget passt.“</td><td>„Das ist ein echter Berliner Laden, keine Touristenfalle – und ich finde in 30 Minuten etwas.“</td></tr>
+              <tr><th scope="row">Unsere Antwort</th><td>Prüf-Anhänger an jedem Teil · Preise sichtbar, ab 5 € · Material-Check am Etikett · Friday Drop</td><td>Google-Profil mit Bewertungen · Partner-Hostels · sortiert nach Jahrzehnt · Englisch im Laden [Annahme]</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Die 5 Schritte zum Kauf:</strong> Auslöser → Suche (Instagram, Google Maps, vorbeilaufen) → Zweifel (Sauberkeit, Mängel, Material) → Kauf (anprobieren, Einzelstück: „jetzt oder nie“) → Danach (tragen, posten, wiederkommen). Nur 20 % reden mit Freund:innen über Second-Hand – deshalb fördern wir das aktiv (#AltbauVintage, „Bring eine Freundin mit“).</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Die Kaufgründe und Barrieren aus der momox-Studie und von YouGov übernommen.</li>
+        <li>Die Kaufentscheidung in 5 Schritte geteilt und den wichtigsten Moment bestimmt: den Zweifel.</li>
+        <li>Pro Cluster ausgefüllt: Auslöser, Motive, Ängste, Barrieren, wer entscheidet, was man glauben muss.</li>
+        <li>Für jede Angst eine konkrete Antwort von Altbau Vintage festgelegt.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd><a href="https://momox.biz/images/Pressemitteilungen/momox%20Second%20Hand%20Report%20fashion%202024_final.pdf">momox Second Hand Fashion Report 2024</a> (Kaufgründe, 20 % reden darüber) · <a href="https://yougov.com/en-us/articles/55778-what-concerns-do-americans-have-about-buying-second-hand-clothes">YouGov: Sorgen beim Second-Hand-Kauf</a> (USA) · Persona Canvas Lena</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Websuche · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Expertin für Kaufpsychologie.
+KONTEXT: Altbau Vintage mit zwei Clustern (umweltbewusste Berliner:innen, Tourist:innen). Zahlen zu Kaufgründen und Barrieren liegen in meiner Marktrecherche.
+AUFGABE: Beschreibe pro Cluster Auslöser, Motive, Ängste und Einwände, Kaufbarrieren, wer entscheidet und was jemand glauben muss, um zu kaufen. Gib für jede Angst eine Antwort von Altbau Vintage.
+FORMAT: Tabelle mit einer Spalte pro Cluster, dazu die 5 Schritte der Kaufentscheidung in einem Satz.
+REGELN: Zahlen nur mit Quelle, Annahmen markieren. Konkret, keine Werbesprache.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „we need to finish 1.2 target and demand and also 1.3 value and message in cockpit … they all need to be completed and written as ausgearbeitet in the end“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 04) · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt><dd>Eine deutsche Zahl zu Sauberkeit und Mängeln finden (bisher USA) und die Antworten im Laden testen (Prüf-Anhänger).</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ===================== 1.3 ===================== -->
+<section id="b13" aria-labelledby="h-b13">
+  <div class="bucket-head">
+    <p class="muted small">Part 1 · Strategisches Fundament</p>
+    <h2 id="h-b13">1.3 Value &amp; Message</h2>
+    <p>Was bieten wir, und wie sagen wir es?</p>
+  </div>
+  <article class="module" id="m-value">
+    <div class="module-head"><h3>Value Proposition</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Welchen konkreten Wert liefern wir für welches Cluster?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <blockquote>Bei Altbau Vintage findest du Vintage-Einzelstücke aus den 70ern bis Y2K zu fairen Preisen – jedes Teil geprüft und gewaschen, nichts vom Tier.</blockquote>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th></th><th>A · Umweltbewusste Berliner:innen</th><th>B · Tourist:innen</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Schmerz, den wir lösen</th><td>Flecken und Mängel, die man erst zu Hause sieht · lange Suche · unklares Material (Wolle? Leder?) · schlechtes Gewissen bei Fast Fashion</td><td>Keine Zeit zum Suchen · Angst vor Touristenfallen · Flohmärkte nur am Wochenende</td></tr>
+              <tr><th scope="row">Gewinn, den wir schaffen</th><td>Einzelstück zu einem fairen Preis (Schmuck ab 5 €, Jacken 35 €) · sicher sauber und ganz · nichts vom Tier · anprobieren vor dem Kauf · neue Teile jeden Freitag</td><td>Kleine, sortierte Auswahl nach Jahrzehnt · faire Preise statt Touristenpreise · geprüfte Qualität · ein Teil mit Berliner Geschichte</td></tr>
+              <tr><th scope="row">Endergebnis</th><td>Lena trägt am Samstag ein Lieblingsteil, das sonst niemand hat – ohne schlechtes Gewissen und ohne ihr Budget zu sprengen.</td><td>Tom fliegt mit einer 90er-Jacke aus Berlin nach Hause und hat eine Geschichte dazu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Kopf und Herz:</strong> Kopf = faire Preise, geprüft und gewaschen, anprobieren, schnell finden, Tausch &amp; Kauf. Herz = gutes Gewissen, Einzelstück, Berlin-Gefühl, Spaß am Friday Drop, Teil der Vintage-Szene.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Ein Wertversprechen für alle in einem Satz geschrieben (Preis zuerst, weil das der wichtigste Kaufgrund ist).</li>
+        <li>Kopf- und Herz-Gründe gesammelt.</li>
+        <li>Pro Cluster ausgearbeitet: welcher Schmerz, welcher Gewinn, welches Endergebnis – auf Basis der Kaufpsychologie und der Persona.</li>
+        <li>Geprüft, dass jeder Gewinn eine Angst aus 1.2 beantwortet.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Ergebnisse aus 1.2 (Cluster, Persona, Kaufpsychologie) · <a href="https://momox.biz/images/Pressemitteilungen/momox%20Second%20Hand%20Report%20fashion%202024_final.pdf">momox Second Hand Fashion Report 2024</a> · Preise aus dem Faktenblatt</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Obsidian als Ablage · pptx (Folie „Wertversprechen“ in der Strategie-Präsentation)</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Strategin für Wertversprechen.
+KONTEXT: Altbau Vintage mit zwei Clustern; Persona, Jobs und Kaufpsychologie liegen in meinem Cockpit unter 1.2.
+AUFGABE: Schreibe ein Wertversprechen in einem Satz und pro Cluster: welchen Schmerz wir lösen, welchen Gewinn wir schaffen, welches Endergebnis die Person hat.
+FORMAT: Ein Satz + Tabelle mit einer Spalte pro Cluster + Kopf- und Herz-Gründe.
+REGELN: Jeder Gewinn muss eine echte Angst beantworten. Nur versprechen, was wir halten können. Du-Form, keine Werbesprache.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „we need to finish 1.2 target and demand and also 1.3 value and message in cockpit“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 05) · Folie 7 in <code>praesentation/Altbau-Vintage-Strategie.pptx</code></dd>
+      <dt>Nächster Schritt</dt><dd>Das Wertversprechen auf Webseite und Instagram-Bio übertragen und mit der Umfrage prüfen, ob der Preis wirklich zuerst kommen soll.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-formel">
+    <div class="module-head"><h3>Positioning Formula</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Für wen, in welcher Kategorie, mit welchem Unterschied?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p class="muted small">Formel (Geoffrey Moore): Für [Zielgruppe], die [Bedürfnis], ist [Marke] ein [Kategorie], der [Nutzen]. Anders als [Alternative] [Unterschied].</p>
+        <p><strong>Berliner:innen</strong></p>
+        <blockquote>Für umweltbewusste Berliner:innen, die nachhaltig und günstig einkaufen wollen, ist Altbau Vintage ein Vintage-Laden in Friedrichshain, in dem sie Einzelstücke zu fairen Preisen finden. Anders als Flohmärkte und große Second-Hand-Kaufhäuser ist bei uns jedes Teil geprüft und gewaschen – und nichts vom Tier.</blockquote>
+        <p><strong>Tourist:innen</strong></p>
+        <blockquote>Für Tourist:innen, die in wenig Zeit ein echtes Stück Berlin mitnehmen wollen, ist Altbau Vintage ein Vintage-Laden in Friedrichshain, in dem sie schnell ein Einzelstück aus den 70ern bis Y2K finden. Anders als Flohmärkte, die nur am Wochenende offen sind und auf denen niemand prüft, ist bei uns jedes Teil geprüft – und wir haben die ganze Woche offen [Annahme].</blockquote>
+        <p><strong>Gemeinsam:</strong> Einzelstücke zu fairen Preisen · geprüft und gewaschen · Vintage aus Berlin.</p>
+        <p><strong>Stresstest:</strong> Die skeptische Kundin fragt: „Geprüft – das sagt jeder. Wie sehe ich das?“ Antwort: ein Prüf-Anhänger an jedem Teil (5-Punkte-Check) und 14 Tage Rückgabe [Annahme]. Schwächstes Wort war „geprüft“ – es muss sichtbar werden.</p>
+        <p><strong>Check (5 Regeln):</strong> Zielgruppe eng ✔ · Kategorie bewusst gewählt ✔ · ein Nutzen ✔ · echte Alternative ✔ · Unterschied beweisbar ✔</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Die Formel aus der Kurs-Übung „Positionierung in einem Satz“ genommen.</li>
+        <li>Für zwei Zielgruppen je einen Satz geschrieben, mit der echten Alternative (Flohmarkt, Kaufhaus).</li>
+        <li>Nach der Marktrecherche den Preis nach vorne gezogen.</li>
+        <li>Mit dem Stresstest-Prompt geprüft und mit den 5 Regeln abgehakt.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Kurs-Übung „Positionierung in einem Satz“ (Moore-Formel, 5 Regeln) · Geoffrey Moore: <em>Crossing the Chasm</em> · Wettbewerbsanalyse aus 1.1</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Google Drive (Kursunterlage) · pptx (Folie „Positionierungsformel“)</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist erfahrene Markenstrategin.
+KONTEXT: Geschäftsmodell und Fakten aus dem Faktenblatt, Annahmen markiert. Meine Hypothese: [Formel ausgefüllt].
+AUFGABE: Prüfe die Hypothese Teil für Teil, schreibe 3 klar verschiedene Versionen und bei zwei Zielgruppen je einen Satz plus Gemeinsamkeit.
+FORMAT: Tabelle (Teil | unser Text | Bewertung | Vorschlag), 3 Versionen, Empfehlung in 2 Sätzen.
+REGELN: Zielgruppe nie „alle“, ein Nutzen pro Satz, echte Alternative, keine Werbesprache, Du-Form.</p>
+        <p class="original">Prompt aus dem Kurs, auf Deutsch übernommen. Danach der Stresstest-Prompt (siehe Werkzeugkasten).</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 06), Übung in <code>notizen/uebung-positionierung.md</code> · Folie 8 in <code>praesentation/Altbau-Vintage-Strategie.pptx</code></dd>
+      <dt>Nächster Schritt</dt><dd>Den Prüf-Anhänger gestalten (nach der Branding-Lecture) und die Rückgabe-Regel festlegen.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-core">
+    <div class="module-head"><h3>Core Message / Messaging-Satz / Elevator Pitch</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wie klingt unsere Botschaft in einem Satz und in 30 Sekunden?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p><strong>Kernbotschaft</strong></p>
+        <blockquote>Vintage, das du sofort lieben kannst: fair im Preis, von Hand geprüft, nichts vom Tier.</blockquote>
+        <p>Claim: <strong>Geprüft. Gewaschen. Geliebt.</strong></p>
+        <div class="tablewrap">
+          <table class="narrow">
+            <thead><tr><th style="width:30%">Stützende Botschaft</th><th>Beweis</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Fair im Preis</strong></td><td>Schmuck ab 5 €, Jacken 35 €, Gutschein STILGUIDE10</td></tr>
+              <tr><td><strong>Von Hand geprüft</strong></td><td>5-Punkte-Check, jedes Teil gewaschen, Prüf-Anhänger an jedem Teil</td></tr>
+              <tr><td><strong>Nichts vom Tier</strong></td><td>kein Leder, keine Wolle, nichts anderes vom Tier – so gut wir können; dazu Ökostrom im Laden</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Messaging-Satz</strong></p>
+        <blockquote>Altbau Vintage ist der Vintage-Laden in Friedrichshain mit Einzelstücken zu fairen Preisen – jedes Teil von Hand geprüft und gewaschen, nichts vom Tier.</blockquote>
+        <p><strong>Elevator Pitch (ca. 30 Sekunden, zum Sprechen)</strong></p>
+        <blockquote>Kennst du das? Du findest eine tolle Vintage-Jacke für wenig Geld – und dann siehst du den Fleck. Bei Altbau Vintage passiert das nicht. Wir sind ein kleiner Vintage-Laden in Berlin-Friedrichshain, mit Einzelstücken aus den 70ern bis Y2K. Die Preise sind fair: Schmuck ab 5 €, Jacken für 35 €. Jedes Teil ist gewaschen und von Hand geprüft, und nichts kommt vom Tier. Komm vorbei – oder finde dein Jahrzehnt online.</blockquote>
+        <p><strong>Wo wir sie nutzen:</strong> Instagram-Bio und erste Carousel-Folie · Schaufenster und Prüf-Anhänger · erste Zeile der Webseite.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>Aus Wertversprechen und Positionierung eine Kernbotschaft in einem Satz gemacht.</li>
+        <li>Drei stützende Botschaften gewählt und für jede einen Beweis gesucht (Botschaftspyramide).</li>
+        <li>Den Elevator Pitch daraus gebaut: Problem (der Fleck) → Lösung → Preise → Beweise → Aufforderung.</li>
+        <li>„100 % vegan“ durch „Nichts vom Tier“ ersetzt, weil wir das bei Second-Hand nicht für jedes Teil beweisen können.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Ergebnisse aus 1.1 bis 1.3 · Preise aus dem Faktenblatt · Feedback der Trainerin (Reihenfolge der Präsentation, Botschaftspyramide bis zum Pitch)</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · pptx (Folien „Elevator Pitch“ und „Botschaftspyramide“) · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Texterin für kleine Marken.
+KONTEXT: Altbau Vintage, Wertversprechen und Positionierung liegen vor. Der wichtigste Kaufgrund ist der Preis, die größte Angst ist Schmutz.
+AUFGABE: Schreibe eine Kernbotschaft in einem Satz, drei stützende Botschaften mit je einem Beweis und einen Elevator Pitch zum Sprechen.
+FORMAT: Kernbotschaft · Tabelle Botschaft | Beweis · Pitch mit ca. 30 Sekunden.
+REGELN: Einfache Sprache, Du-Form, nichts versprechen, was wir nicht beweisen können („Nichts vom Tier“ statt „100 % vegan“).</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „approx 5 min presentation starts with elevator pitch … botschafts pyramide bis zum elevator pitch“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/strategie-01-bis-07.md</code> (Abschnitt 07) · Folien 1 und 9 in <code>praesentation/Altbau-Vintage-Strategie.pptx</code> · Pitch auch im Überblick</dd>
+      <dt>Nächster Schritt</dt><dd>Den Pitch 3-mal laut üben und auf Webseite und Instagram-Bio übernehmen.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ===================== 1.4 ===================== -->
+<section id="b14" aria-labelledby="h-b14">
+  <div class="bucket-head">
+    <p class="muted small">Part 1 · Strategisches Fundament</p>
+    <h2 id="h-b14">1.4 Branding</h2>
+    <p>Wofür stehen wir, wie klingen wir, wie sehen wir aus?</p>
+  </div>
+
+  <article class="module" id="m-markenkern">
+    <div class="module-head"><h3>Markenkern</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wofür steht unsere Marke, und wofür nie?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p><strong>Mission</strong></p>
+        <blockquote>Wir geben Vintage-Lieblingsteilen ein zweites Leben – von Hand geprüft, fair im Preis und ohne Tierisches –, damit nachhaltige Mode in Berlin für alle erreichbar ist.</blockquote>
+        <div class="tablewrap">
+          <table class="narrow">
+            <thead><tr><th style="width:30%">Wert</th><th>Was das konkret heißt</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Sorgfalt</strong></td><td>Jedes Teil wird von Hand geprüft und gewaschen.</td></tr>
+              <tr><td><strong>Fairness</strong></td><td>Faire Preise ab 5 € und Tausch &amp; Kauf statt Wegwerfen.</td></tr>
+              <tr><td><strong>Ehrlichkeit</strong></td><td>Wir versprechen nur, was wir halten können: „Nichts vom Tier“ statt „100 % vegan“.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Persönlichkeit in 3 Adjektiven:</strong> herzlich, aber nicht aufdringlich · verspielt, aber nicht albern · grün, aber nicht belehrend.</p>
+        <p><strong>Wofür wir nie stehen:</strong> Ramsch und Kleiderberge · Luxus und hohe Preise · erhobener Zeigefinger und schlechtes Gewissen · Tierisches in Ware und Bildern.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>In der Intro Week Positionierung, drei Markeneigenschaften und No-Gos festgelegt (Branding und Brand Brief).</li>
+        <li>Nach der Strategie-Arbeit angepasst: Preis zuerst, „Nichts vom Tier“ statt „100 % vegan“.</li>
+        <li>Daraus eine Mission in einem Satz und drei Werte abgeleitet – jeder Wert passt zu einer Säule der Kernbotschaft.</li>
+        <li>Claim 3 geändert: „Deine 90er. Nichts vom Tier.“ statt „Ohne Tierleid“.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Ergebnisse: Faktenblatt, Branding und Brand Brief (Intro Week), Kernbotschaft aus 1.3 · Kurs-Material Intro Week (Dienstag, Schritt 3 und 4)</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Obsidian als Ablage · Google Drive (Kursunterlagen)</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Markenstrategin.
+KONTEXT: Altbau Vintage, Vintage-Laden in Berlin-Friedrichshain. Kernbotschaft: „Vintage, das du sofort lieben kannst: fair im Preis, von Hand geprüft, nichts vom Tier.“ Markeneigenschaften aus der Intro Week: herzlich, verspielt, grün.
+AUFGABE: Formuliere die Mission in einem Satz, drei Werte mit je einem konkreten Beleg, die Persönlichkeit in drei Adjektiven und wofür die Marke nie steht.
+FORMAT: Mission · Tabelle Wert | was das konkret heißt · 3 Adjektive · Liste „nie“.
+REGELN: Jeder Wert muss im Laden sichtbar sein. Nichts versprechen, was wir nicht beweisen können. Einfache Sprache.</p>
+        <p class="original">Original auf Englisch im Chat (30.11.2026): „lets finish the branding part in cocpit as well. and stop at the part2“.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/branding.md</code> (Abschnitt „Stand 30.11.2026: Markenkern“), <code>notizen/brand-brief.md</code> · Claude-Code-Sitzung vom 30.11.2026</dd>
+      <dt>Nächster Schritt</dt><dd>Nach der Branding-Lecture mit der Trainerin abgleichen und Mission und Werte auf der „Über uns“-Seite einsetzen.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-voice">
+    <div class="module-head"><h3>Brand Voice</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wie spricht unsere Marke?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <p><strong>Tonalität:</strong> herzlich, selbstbewusst, ein bisschen verspielt. Kurze Sätze, positiv statt belehrend. Emojis sparsam: 🌱 ♻️ 🧥</p>
+        <p><strong>Ansprache:</strong> <strong>du</strong> – unsere Zielgruppen sind locker, Instagram ist ein lockerer Ort, und „Sie“ passt nicht zu einem Laden im Kiez.</p>
+        <div class="tablewrap">
+          <table class="narrow">
+            <thead><tr><th>3 Do's</th><th>3 Don'ts</th></tr></thead>
+            <tbody>
+              <tr><td>„Vintage“, „pre-loved“, „Lieblingsteil“, „Fundstück“ sagen</td><td>„billig“, „alt“, „gebraucht“, „Ramsch“ sagen</td></tr>
+              <tr><td>Den Beweis zeigen: „von Hand geprüft“, Preis nennen</td><td>Werbesprache ohne Beleg („hochwertig“, „mängelfrei“)</td></tr>
+              <tr><td>Positiv über das zweite Leben sprechen</td><td>Ein schlechtes Gewissen machen („Fast Fashion zerstört den Planeten. Du bist schuld.“)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px"><strong>Beispielsatz:</strong></p>
+        <blockquote>Diese Jacke hat schon die 90er gerockt. Jetzt bist du dran.</blockquote>
+        <p><strong>Pro Zielgruppe:</strong> Berliner:innen – wie Nachbar:innen im Kiez (Friday Drop, Tausch &amp; Kauf). Tourist:innen – freundliche Gastgeber:innen, kurze Sätze, mehr Berlin-Gefühl („Ein Stück Berlin zum Mitnehmen“).</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>In der Intro Week die Tone of Voice festgelegt: Eigenschaften, Du-Form, Wörter ja und nie, Beispielsätze.</li>
+        <li>Daraus die drei wichtigsten Do's und Don'ts gewählt.</li>
+        <li>Festgelegt, wie sich der Ton zwischen Berliner:innen und Tourist:innen verschiebt.</li>
+        <li>Die Voice in meinem eigenen Skill <code>instagram-post</code> hinterlegt, damit jeder Post gleich klingt.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Ergebnisse: Tone of Voice, Branding (3a), Brand Brief · Kurs-Material Intro Week (Dienstag, Schritt 3)</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · eigener Skill <code>instagram-post</code> (nutzt die Tone of Voice) · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">ROLLE: Du bist Texterin für kleine Marken.
+KONTEXT: Altbau Vintage, Zielgruppen: umweltbewusste Berliner:innen und Tourist:innen. Markeneigenschaften: herzlich, verspielt, grün.
+AUFGABE: Lege die Brand Voice fest: Tonalität, Du oder Sie (mit Begründung), 3 Do's und 3 Don'ts, ein Beispielsatz und wie sich der Ton pro Zielgruppe verschiebt.
+FORMAT: kurze Absätze + Tabelle Do's | Don'ts.
+REGELN: Positiv statt belehrend. Wörter, die wir nie benutzen, ausdrücklich nennen.</p>
+        <p class="original">Erarbeitet in der Intro Week (Dienstag, Schritt 3) mit dem Kurs-Prompt, ins Cockpit übertragen am 30.11.2026.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/tone-of-voice.md</code>, <code>notizen/branding.md</code> (3a) · Skill: <code>.claude/skills/instagram-post/SKILL.md</code></dd>
+      <dt>Nächster Schritt</dt><dd>Nach der Branding-Lecture prüfen, ob die Voice auf allen Kanälen gleich klingt (Webseite, Instagram, Laden).</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <article class="module" id="m-guidelines">
+    <div class="module-head"><h3>Brand Guidelines</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wie wird die Marke sichtbar?</p>
+    <dl>
+      <dt>Ergebnis</dt>
+      <dd>
+        <div class="swatches" role="list" aria-label="Markenfarben">
+          <div role="listitem"><span class="swatch" style="background:#1F4D3A"></span><strong>Primärfarbe</strong><br>Waldgrün <code>#1F4D3A</code></div>
+          <div role="listitem"><span class="swatch" style="background:#E8B931"></span><strong>Akzentfarbe</strong><br>90er-Senfgelb <code>#E8B931</code></div>
+          <div role="listitem"><span class="swatch" style="background:#F4EDE0"></span><strong>Hintergrund</strong><br>Altbau-Creme <code>#F4EDE0</code></div>
+        </div>
+        <p class="muted small">Regel: Keine weiße Schrift auf Senfgelb. Senfgelb nur als kleiner Akzent.</p>
+        <p><strong>Schriften:</strong> Überschriften <strong>Archivo Black</strong> (fett, wie 90er-Plakate) · Text <strong>Work Sans</strong> (klar, gut lesbar). Beide kostenlos bei Google Fonts. In PowerPoint als Ersatz: Arial Black und Calibri.</p>
+        <div class="logo-row">
+          <img src="data:image/png;base64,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" alt="Logo-Zeichen von Altbau Vintage: ein grüner Kleiderbügel, dessen Haken zu einem Blatt wird" width="96" height="96">
+          <p><strong>Logo-Idee:</strong> ein Kleiderbügel in Waldgrün, der Haken wächst zu einem Blatt – Kleidung bekommt ein zweites Leben. Darunter der Name in Archivo Black und „Second-Hand · Geprüft · Berlin“. Das Zeichen gibt es in Grün (für helle Flächen) und Creme (für grüne Flächen).</p>
+        </div>
+        <p><strong>Bildsprache:</strong> weiches Tageslicht durch Altbau-Fenster · 90er-Film-Look wie eine Einwegkamera · warme Grün- und Cremetöne · Kleidung auf Bügeln, als Flat Lay oder getragen, aber <strong>ohne Gesichter</strong> · Motive: Stuck, Holzdielen, Pflanzen, Kleiderstange, Knöpfe und Nähte. <strong>Nie:</strong> Leder oder Pelz, Neonlicht, Kleiderberge.</p>
+        <p><strong>Claims:</strong> Geprüft. Gewaschen. Geliebt. (Haupt-Claim) · Wieder getragen, nicht neu gemacht. · Deine 90er. Nichts vom Tier.</p>
+      </dd>
+      <dt>So bin ich vorgegangen</dt>
+      <dd><ol>
+        <li>In der Intro Week Farben, Schriften, Bildstil und Instagram-Look festgelegt.</li>
+        <li>Mit Claude eine Logo-Idee entwickelt und das Zeichen (Bügel mit Blatt) überall gleich eingesetzt.</li>
+        <li>Eine Bild-Prompt-Vorlage geschrieben, damit alle KI-Bilder gleich aussehen.</li>
+        <li>Alles in Canva, auf den Webseiten-Mockups und in den Präsentationen angewendet.</li>
+      </ol></dd>
+      <dt>Quellen</dt>
+      <dd>Eigene Ergebnisse: Branding (3b), Brand Brief · Google Fonts (Archivo Black, Work Sans) · Kurs-Material Intro Week</dd>
+      <dt>Skills, Plugins, Konnektoren</dt>
+      <dd>Claude Code · Canva (Carousels, Reel, Mockups) · pptx (Präsentationen im Markendesign) · Obsidian als Ablage</dd>
+      <dt>Prompts</dt>
+      <dd>
+        <p class="prompt">Foto im Stil einer 90er-Einwegkamera, leichtes Filmkorn, warme Farben. Motiv: [MOTIV]. Ort: heller Berliner Altbau-Raum mit Holzdielen, Stuck und großen Fenstern, weiches Tageslicht, ein paar Pflanzen. Farbstimmung: Waldgrün, Creme und ein wenig Senfgelb. Keine Gesichter sichtbar, nur Hände, Rücken oder Körper ab der Schulter. Kein Leder, kein Pelz, keine Wolle. Ordentlich und ruhig, kein Neonlicht. Kein Text im Bild. Format: [4:5 oder 9:16].</p>
+        <p class="original">Meine Bild-Prompt-Vorlage aus der Intro Week (Dienstag, Schritt 3) – der beste Prompt für die Bildsprache.</p>
+      </dd>
+      <dt>Wo liegt's</dt><dd>Obsidian-Vault: <code>notizen/branding.md</code> (3b), <code>notizen/brand-brief.md</code> · Logo: <code>bilder/logo-icon-gruen.png</code>, <code>bilder/logo-icon-creme.png</code> · Designs in Canva</dd>
+      <dt>Nächster Schritt</dt><dd>Nach der Branding-Lecture: das Cockpit in unserem eigenen Design gestalten (Prompt 5) und die Guidelines in Canva als Brand Kit anlegen.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+</section>
+
+<!-- ===================== Part 2 / Part 3 ===================== -->
+<section id="p2" aria-labelledby="h-p2">
+  <h2 id="h-p2">Part 2 · Commercialization / Revenue Stream</h2>
+  <div class="placeholder" style="margin-top:24px"><p><strong>Folgt nach der Lecture.</strong></p></div>
+</section>
+
+<section id="p3" aria-labelledby="h-p3">
+  <h2 id="h-p3">Part 3 · Growth Engine &amp; Execution</h2>
+  <div class="placeholder" style="margin-top:24px"><p><strong>Folgt nach der Lecture.</strong></p></div>
+</section>
+
+<!-- ===================== WERKZEUGKASTEN ===================== -->
+<section id="werkzeug" aria-labelledby="h-werkzeug">
+  <h2 id="h-werkzeug">Werkzeugkasten</h2>
+  <p class="note">Im Chat arbeite ich mit Claude auf Englisch. Die Prompts hier stehen auf Deutsch im Kurs-Format (Rolle, Kontext, Aufgabe, Format, Regeln); das englische Original steht jeweils im Modul darunter.</p>
+
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Werkzeug</th><th>Art</th><th>Wofür</th><th>Für welches Modul</th><th>Meine Erfahrung</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Claude Code</strong> im Terminal</td><td>Basis</td><td>alle Analysen, Notizen, Präsentationen, dieses Cockpit</td><td>alle</td><td>Arbeitet direkt in meinem Ordner; merkt sich über Notizen, wo wir stehen.</td></tr>
+      <tr><td><strong>Obsidian</strong> + GitHub (privat)</td><td>Ablage</td><td>Second Brain: alle Ergebnisse als Notizen, gesichert auf GitHub</td><td>alle</td><td>Alles an einem Ort; nichts geht verloren.</td></tr>
+      <tr><td><strong>Websuche</strong></td><td>Werkzeug</td><td>Marktzahlen, Trends, Wettbewerber</td><td>1.1 Marktrecherche, Wettbewerbsanalyse</td><td>Schnell; Zahlen hinter Bezahlschranken (z. B. Statista) fehlen.</td></tr>
+      <tr><td><strong>Web-Fetch</strong></td><td>Werkzeug</td><td>Studien-PDF (momox) auslesen</td><td>1.1 Marktrecherche</td><td>Wichtigste Quelle der Recherche: 5.000 Befragte.</td></tr>
+      <tr><td><strong>Google Drive</strong></td><td>Konnektor</td><td>Kursunterlagen lesen (Übungen, AI-Toolbox, dieses Cockpit-Dokument)</td><td>1.1 Category, 1.3 Positioning Formula</td><td>Claude liest die PDFs direkt aus dem Kursordner.</td></tr>
+      <tr><td><strong>pptx</strong></td><td>Skill</td><td>Präsentationen bauen (Strategie, Pitch)</td><td>1.1 Sweet Spot (Map), 1.3 Value Proposition, Positioning Formula, Core Message</td><td>Folien im Markendesign mit Sprechtext in den Notizen.</td></tr>
+      <tr><td><strong>frontend-design</strong></td><td>Skill</td><td>dieses Cockpit als HTML-Datei</td><td>Cockpit</td><td>Empfohlen im Pro-Weg; schlichtes Design nach Vorgabe.</td></tr>
+      <tr><td><strong>instagram-post</strong> (eigener Skill)</td><td>Skill</td><td>Instagram-Texte in meinem Tone of Voice</td><td>1.4 Brand Voice, Content</td><td>Mein erster eigener Skill.</td></tr>
+      <tr><td><strong>Canva</strong></td><td>Konnektor</td><td>Carousels, Reel, Webseiten- und Instagram-Mockups</td><td>Intro Week, 1.4 Brand Guidelines</td><td>Claude erstellt und bearbeitet Designs direkt in Canva.</td></tr>
+      <tr><td><strong>Claude in Chrome</strong></td><td>Plugin</td><td>Instagram-Profil einrichten; Kurs-Handout lesen (nach meiner Google-Anmeldung); Projektdatei im Claude-Projekt austauschen</td><td>Intro Week, Werkzeuge</td><td>Funktioniert; das Instagram-Konto wurde später gesperrt, seitdem Mockup. Anmelden muss ich mich selbst.</td></tr>
+      <tr><td><strong>wrap-up</strong> (eigener Skill)</td><td>Skill</td><td>Sitzungsende: Arbeit prüfen, Gelerntes und offene Punkte ins Lernjournal, alles sichern</td><td>alle</td><td>Nach Vorlage der Trainerin gebaut; das Lernjournal liegt in <code>notizen/lernjournal.md</code>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="margin-top:48px">Meine besten Prompts</h3>
+  <p class="muted small" style="margin:4px 0 16px">Vollständige Prompts stehen in jedem Modul (1.1 bis 1.3). Hier die drei, die am meisten gebracht haben.</p>
+
+  <p><strong>1. Marktrecherche vertiefen</strong> (1.1)</p>
+  <p class="prompt">ROLLE: Du bist Marktforscherin für Mode und Handel.
+KONTEXT: Altbau Vintage ist ein fiktiver Vintage-Laden in Berlin-Friedrichshain. Meine Trainerin möchte, dass ich tiefer recherchiere.
+AUFGABE: Recherchiere Marktgröße, Käufer:innen, Kaufgründe, Barrieren und Trends.
+FORMAT: Tabelle mit Zahl und Quelle, Trends mit Chance oder Risiko, Fazit.
+REGELN: Keine Zahl ohne Quelle. Annahmen markieren.</p>
+
+  <p style="margin-top:20px"><strong>2. Positionierung auf einen Satz</strong> (1.3, aus dem Kurs)</p>
+  <p class="prompt">ROLLE: Du bist erfahrene Markenstrategin.
+KONTEXT: Geschäftsmodell und Fakten aus dem Faktenblatt, Annahmen markiert. Meine Hypothese: [Formel ausgefüllt].
+AUFGABE: Prüfe die Hypothese Teil für Teil, schreibe 3 klar verschiedene Versionen und bei zwei Zielgruppen je einen Satz plus Gemeinsamkeit.
+FORMAT: Tabelle (Teil | unser Text | Bewertung | Vorschlag), 3 Versionen, Empfehlung in 2 Sätzen.
+REGELN: Zielgruppe nie „alle“, ein Nutzen pro Satz, echte Alternative, keine Werbesprache, Du-Form.</p>
+
+  <p style="margin-top:20px"><strong>3. Stresstest</strong> (1.3, aus dem Kurs)</p>
+  <p class="prompt">Spiel (1) eine skeptische Person aus meiner Zielgruppe: Was glaubst du mir nicht, was fehlt dir für Vertrauen? Und (2) meinen stärksten Wettbewerber: Wo könntest du genau dasselbe behaupten? Danach: Welches Wort ist das schwächste, und wodurch ersetze ich es?</p>
+  <p class="original">Ergebnis: „geprüft“ war das schwächste Wort – daraus entstand der Prüf-Anhänger an jedem Teil.</p>
+</section>
+
+</main>
+
+<script>
+  // Show one section at a time, driven by the URL hash.
+  (function () {
+    var sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
+    var links = Array.prototype.slice.call(document.querySelectorAll("nav a"));
+    function show() {
+      var hash = location.hash.slice(1) || "ueberblick";
+      var target = document.getElementById(hash);
+      var section = target ? (target.tagName === "SECTION" ? target : target.closest("section")) : null;
+      if (!section) section = document.getElementById("ueberblick");
+      sections.forEach(function (s) { s.classList.toggle("active", s === section); });
+      links.forEach(function (a) {
+        if (a.getAttribute("href") === "#" + section.id) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      if (target && target !== section) target.scrollIntoView();
+      else window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", show);
+    show();
+  })();
+</script>
+</body>
+</html>
