@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business Architecture Cockpit – Altbau Vintage</title>
@@ -152,7 +151,11 @@
     <li class="indent"><a href="#b13">1.3 Value &amp; Message</a></li>
     <li class="indent"><a href="#b14">1.4 Branding</a></li>
     <li class="group">Weitere Parts</li>
-    <li><a href="#p2" class="later">Part 2 · Commercialization</a></li>
+    <li><a href="#p2">Part 2 · Commercialization</a></li>
+    <li class="indent"><a href="#m-journey">Customer Journey</a></li>
+    <li class="indent"><a href="#m-salescycle">Sales Cycle + Funnel</a></li>
+    <li class="indent"><a href="#m-ladder">Product Ladder</a></li>
+    <li class="indent"><a href="#m-kommerzmap">Kommerz-Map</a></li>
     <li><a href="#p3" class="later">Part 3 · Growth Engine</a></li>
     <li class="group">Werkzeuge</li>
     <li><a href="#werkzeug">Werkzeugkasten</a></li>
@@ -170,6 +173,17 @@
     <p>„Kennst du das? Du findest eine tolle Vintage-Jacke für wenig Geld – und dann siehst du den Fleck. Bei Altbau Vintage passiert das nicht. Wir sind ein kleiner Vintage-Laden in Berlin-Friedrichshain, mit Einzelstücken aus den 70ern bis Y2K. Die Preise sind fair: Schmuck ab 5 €, Jacken für 35 €. Jedes Teil ist gewaschen und von Hand geprüft, und nichts kommt vom Tier. Komm vorbei – oder finde dein Jahrzehnt online.“</p>
     <footer>Elevator Pitch, 30 Sekunden</footer>
   </blockquote>
+
+  <h2>Website live und Messung</h2>
+  <div class="tablewrap"><table>
+    <tbody>
+      <tr><td><strong>Live-URL</strong></td><td><a href="https://altbauvintage.netlify.app" target="_blank" rel="noopener">https://altbauvintage.netlify.app</a></td><td>Seit 11.12.2026 · Netlify (kostenlos) · noch <code>noindex</code>, nur per Link teilen</td></tr>
+      <tr><td><strong>GA4 Mess-ID</strong></td><td><code>G-1TCJ6CXFS0</code></td><td>Konto „Altbau Vintage“ · Property „Altbau Vintage Website“ (Deutschland, Euro) · Datenstream „Altbau Vintage Live“. Seit 11.12.2026 eingebaut, lädt erst nach Zustimmung (Consent Mode v2, Basis-Modus). Wichtiges Ereignis: <code>generate_lead</code>; dazu <code>book_appointment</code>.</td></tr>
+      <tr><td><strong>Consent-Banner</strong></td><td>CookieConsent v3 (Open Source)</td><td>„Ablehnen“ und „Alle akzeptieren“ gleich groß, nichts vorausgewählt, „Cookie-Einstellungen“ im Footer. Formular und Termin gehen auch bei „Ablehnen“.</td></tr>
+      <tr><td><strong>PageSpeed (Lighthouse)</strong></td><td>Mobil, 11.12.2026</td><td>Barrierefreiheit 100 · Best Practices 100 · SEO 69 (nur wegen <code>noindex</code>, gewollt bis die Adresse steht) · LCP 6,0 s, CLS 0,01 (Labor, Slow 4G). Grund für den LCP: alles steckt in einer großen HTML-Datei (≈ 9,8 MB). Nächster Schritt: Bilder auslagern.</td></tr>
+      <tr><td><strong>Werkzeug-Stack</strong></td><td>Live-Website</td><td>Netlify (Hosting) · HubSpot Free (Formulare, CRM, Meetings) · Google Analytics 4 · CookieConsent · Google Search Console (folgt, Schritt 4) · Rechtstexte: datenschutz-generator.de · gebaut mit Claude Code</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>Stand der Module</h2>
   <p class="muted small">Part 1, Strategisches Fundament. Jedes Feld ist ein Modul, von links nach rechts. Stand: 30.11.2026.</p>
@@ -211,7 +225,11 @@
       <tr><td>1.4 Branding</td><td><a href="#m-markenkern">Markenkern</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
       <tr><td></td><td><a href="#m-voice">Brand Voice</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
       <tr><td></td><td><a href="#m-guidelines">Brand Guidelines</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
-      <tr><td>Part 2 und 3</td><td class="muted">Commercialization · Growth Engine</td><td class="muted">folgt nach der Lecture</td></tr>
+      <tr><td>Part 2 Commercialization</td><td><a href="#m-journey">Customer Journey</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-salescycle">Sales Cycle + Funnel</a></td><td><span class="status s-aus">Ausgearbeitet</span></td></tr>
+      <tr><td></td><td><a href="#m-ladder">Product Ladder</a></td><td><span class="status s-erste">Erste Version</span></td></tr>
+      <tr><td></td><td><a href="#m-kommerzmap">Kommerz-Map</a></td><td><span class="status s-erste">Erste Version</span></td></tr>
+      <tr><td>Part 3</td><td class="muted">Growth Engine</td><td class="muted">folgt nach der Lecture</td></tr>
     </tbody>
   </table>
   <p class="note" style="margin-top:24px">Part 1 ist komplett: alle 13 Module (1.1 bis 1.4) ausgearbeitet und im Cockpit eingetragen. Stärkster Bucket: <strong>1.1 Market &amp; Category</strong>. Nach der Branding-Lecture: 1.4 mit der Trainerin abgleichen und das Cockpit in unserem eigenen Design gestalten (Prompt 5). Part 2 und 3 folgen nach ihren Lectures.</p>
@@ -917,8 +935,133 @@ REGELN: Positiv statt belehrend. Wörter, die wir nie benutzen, ausdrücklich ne
 
 <!-- ===================== Part 2 / Part 3 ===================== -->
 <section id="p2" aria-labelledby="h-p2">
-  <h2 id="h-p2">Part 2 · Commercialization / Revenue Stream</h2>
-  <div class="placeholder" style="margin-top:24px"><p><strong>Folgt nach der Lecture.</strong></p></div>
+  <div class="bucket-head">
+    <p class="muted small">Part 2 · Kommerzialisierung · Woche 3 Tag 1 (07.12.2026)</p>
+    <h2 id="h-p2">Part 2 · Commercialization / Revenue Stream</h2>
+    <p>Was kann man bei uns kaufen, und auf welchem Weg kommt Lena dahin? Quellen im Vault: <code>notizen/customer-journey-lena.md</code>, <code>notizen/product-ladder.md</code>, <code>notizen/BRIEF.md</code> (8b), <code>webseite/journey.md</code>.</p>
+  </div>
+
+  <!-- Customer Journey -->
+  <article class="module" id="m-journey">
+    <div class="module-head"><h3>Customer Journey · Lena</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Welche Frage hat Lena in jeder Phase im Kopf, was braucht sie, und wo begegnet sie uns?</p>
+    <dl>
+      <dt>Auslöser</dt><dd>Eine Vinted-Jeansjacke kommt an: Farbe anders als auf dem Foto, zu klein, Fleck am Ärmel. „Nie wieder blind online kaufen.“</dd>
+      <dt>Diagramm</dt>
+      <dd>
+        <pre class="mermaid" id="journey-mermaid">
+flowchart TB
+  T(["<b>Auslöser</b><br/>Vinted-Jacke kommt an: Farbe anders, zu klein, Fleck"])
+  A["<b>1 · Awareness</b> · Upper Funnel · noch kein Kontakt<br/>„Schon wieder ein Fehlkauf. Geht das nur mir so?“<br/><i>Reels · Story der Freundin · Start /</i><br/>⚠ Lücke: kein Vinted-Frust-Reel"]
+  C["<b>2 · Consideration</b> · Mid Funnel · Lead gewinnen<br/>„Wo kann ich Vintage vorher anprobieren, ohne Leder?“<br/><i>Google · Maps · KI · Website · Stilguide</i><br/>❗ Größte Lücke + Engpass: kein Google-Profil, KI nennt uns nicht"]
+  H{{"Übergabepunkt: Stilguide-Anmeldung<br/>(Vorname + E-Mail)"}}
+  D["<b>3 · Decision</b> · Lower Funnel · Angebot + Abschluss<br/>„Sauber? Passt mir das? Warum dieser Laden?“<br/><i>Door Opener: reservieren, anprobieren · Signature 20–35 €</i><br/>⚠ Lücke: 1 Foto, keine Maße, keine echten Bewertungen"]
+  R["<b>4 · Retention</b> · Loyalty · Onboarding<br/>„Hat sich das gelohnt? Komme ich wieder?“<br/><i>Danke-Seite · Friday Drop · Tausch &amp; Kauf</i><br/>⚠ Lücke: keine Willkommensmail, kein Newsletter"]
+  V["<b>5 · Advocacy</b> · Loyalty · Ausbau + Empfehlung<br/>„Die Jacke muss ich meiner Freundin zeigen!“<br/><i>Story · Bewertung · Bring eine Freundin mit</i><br/>⚠ Lücke: kein #AltbauVintage, kein Freundin-Code"]
+  T --> A --> C --> H --> D --> R --> V
+  classDef phase fill:#ffffff,stroke:#1a1a1a,color:#1a1a1a;
+  classDef gap fill:#fde8e8,stroke:#b42318,stroke-width:3px,color:#1a1a1a;
+  classDef hand fill:#f5f5f5,stroke:#1a1a1a,color:#1a1a1a;
+  class A,D,R,V phase;
+  class C gap;
+  class H,T hand;
+</pre>
+        <p class="muted small" id="journey-fallback" hidden>Das Diagramm braucht eine Internetverbindung (Mermaid). Die Tabelle darunter zeigt denselben Inhalt.</p>
+      </dd>
+      <dt>Tabelle</dt>
+      <dd>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Phase</th><th>Frage im Kopf</th><th>Was sie braucht</th><th>Touchpoint</th><th>Was wir heute haben</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Awareness</strong></td><td>„Schon wieder ein Fehlkauf auf Vinted. Geht das nur mir so?“</td><td>Sich wiedererkennen</td><td>Reels · Story der Freundin · Start (Hero + Problem)</td><td>Problem-Section ✅ · Instagram neu · <strong>kein Vinted-Frust-Reel</strong></td></tr>
+            <tr><td><strong>Consideration</strong></td><td>„Wo in Friedrichshain kann ich Vintage vorher sehen und anprobieren, ohne Leder?“</td><td>Orientierung: wo, wann offen, ohne Leder?</td><td>Google + Maps · KI · Über uns · Besuch uns · FAQ</td><td>Keyword-H1s + FAQs ✅ · <strong>❗ kein Google-Profil, KI nennt uns nicht (größte Lücke)</strong></td></tr>
+            <tr><td><strong>Decision</strong></td><td>„Ist das wirklich sauber, passt mir das, und warum gerade dieser Laden?“</td><td>Beweise, klarer Preis, wenig Risiko</td><td>5-Punkte-Check · Shop · Produktseite · Danke-Seite · Laden</td><td>Check-Tabs, Preis/Größe/Material, STILGUIDE10, 48 h ✅ · <strong>1 Foto, keine Maße, keine Bewertungen</strong></td></tr>
+            <tr><td><strong>Retention</strong></td><td>„Hat sich das gelohnt? Komme ich wieder?“</td><td>Erstes Erfolgserlebnis, Grund wiederzukommen</td><td>Danke-Seite · Willkommensmail · Friday Drop · Tausch &amp; Kauf</td><td>Danke-Seite, Friday Drop, Tausch &amp; Kauf ✅ · <strong>keine Willkommensmail, kein Newsletter</strong></td></tr>
+            <tr><td><strong>Advocacy</strong></td><td>„Die Jacke muss ich meiner besten Freundin zeigen.“</td><td>Anlass + einfacher Weg zum Teilen</td><td>Instagram-Story · Google-Bewertung · Empfehlung</td><td><strong>offen:</strong> kein #AltbauVintage, kein Freundin-Code, keine Bewertung möglich</td></tr>
+          </tbody>
+        </table></div>
+      </dd>
+      <dt>Wo verkaufen wir zu früh?</dt>
+      <dd><ol>
+        <li>„Passt zu dir“ mit Warenkorb direkt nach dem Quiz – Produkte schon in der Awareness.</li>
+        <li>Friday-Drop-Posts mit Preisen für neue Follower – erst „So prüfen wir“, dann „Jetzt holen“.</li>
+        <li>STILGUIDE10 auf der Anzeigen-Landingpage – Rabatt vor Vertrauen wirkt schnell billig.</li>
+      </ol></dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <!-- Sales Cycle -->
+  <article class="module" id="m-salescycle">
+    <div class="module-head"><h3>Sales Cycle und Funnel</h3><span class="status s-aus">Ausgearbeitet</span></div>
+    <p class="question">Wie lange dauert der Kauf, wo wird aus Besucherin ein Kontakt, und wo verlieren wir die meisten?</p>
+    <dl>
+      <dt>Länge</dt><dd>Überlegter Kauf, ca. 3–7 Tage. Spätere Käufe beim Friday Drop können Impulskäufe werden.</dd>
+      <dt>Wer entscheidet mit?</dt><dd>Lena entscheidet, zahlt und nutzt selbst. Beeinflusst von ihrer besten Freundin, Instagram/TikTok und Google-Bewertungen.</dd>
+      <dt>Drei Blicke</dt>
+      <dd>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Journey</th><th>Sales Cycle</th><th>Funnel</th><th>CRM-Stage</th></tr></thead>
+          <tbody>
+            <tr><td>Awareness</td><td>noch kein Kontakt</td><td>Upper</td><td>Subscriber</td></tr>
+            <tr><td>Consideration</td><td>Lead gewinnen (Stilguide), qualifizieren (Quiz)</td><td>Mid</td><td>Lead</td></tr>
+            <tr><td>Decision</td><td>Angebot (Reservierung) + Abschluss (Kauf im Laden)</td><td>Lower</td><td>Opportunity → Customer</td></tr>
+            <tr><td>Retention</td><td>Onboarding</td><td>Loyalty</td><td>Customer</td></tr>
+            <tr><td>Advocacy</td><td>Ausbau und Empfehlung</td><td>Loyalty</td><td>Evangelist</td></tr>
+          </tbody>
+        </table></div>
+      </dd>
+      <dt>Übergabepunkt</dt><dd>Aus der Besucherin wird ein Kontakt, wenn Lena auf der Website den kostenlosen Vintage-Stilguide mit Vornamen und E-Mail anfordert.</dd>
+      <dt>Engpass</dt><dd>Awareness → Consideration: ohne Google-Unternehmensprofil keine Maps-Box, die KI sagt „gibt es nicht“. <strong>Kennzahl:</strong> Klicks von Google (Suche + Maps) auf die Website pro Woche. Zielwert offen.</dd>
+      <dt>Status</dt><dd><span class="status s-aus">Ausgearbeitet</span></dd>
+    </dl>
+  </article>
+
+  <!-- Product Ladder -->
+  <article class="module" id="m-ladder">
+    <div class="module-head"><h3>Product Ladder</h3><span class="status s-erste">Erste Version</span></div>
+    <p class="question">Womit verdienen wir Geld, und welche Stufen führen vom Freebie bis zum Flagship?</p>
+    <dl>
+      <dt>Commercial Motion</dt><dd>Selbst kaufen, Laden + online (Local + Online). Unterstützung: Community (Friday Drop, Tausch &amp; Kauf, Kiez).</dd>
+      <dt>Signature Offer</dt><dd>Geprüfte Vintage-Einzelstücke aus den 70ern bis Y2K, vor allem Jacken, Jeans und Kleider, für umweltbewusste Berliner:innen wie Lena: von Hand geprüft, gewaschen und ohne Leder oder Wolle, im Laden oder online, für <strong>20–35 €</strong>.</dd>
+      <dt>Stufen</dt>
+      <dd>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Stufe</th><th>Angebot</th><th>Preis</th><th>Journey</th><th>Funnel</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Freebie</td><td>Vintage-Stilguide + 10 %</td><td>0 €</td><td>Consideration</td><td>Mid</td><td>jetzt</td></tr>
+            <tr><td><strong>Door Opener</strong></td><td>Online reservieren, im Laden anprobieren (48 h, ohne Kaufzwang)</td><td>0 €</td><td>Consideration → Decision</td><td>Mid → Lower</td><td>jetzt</td></tr>
+            <tr><td>Tripwire</td><td>Accessoires und T-Shirts</td><td>5–16 €</td><td>Decision</td><td>Lower</td><td>jetzt</td></tr>
+            <tr><td>Order Bump</td><td>Schmuck an der Kasse / „Passt dazu“</td><td>ab 5 €</td><td>Decision</td><td>Lower</td><td>jetzt</td></tr>
+            <tr><td><strong>Signature</strong></td><td><strong>Geprüfte Jacken, Jeans, Kleider</strong></td><td><strong>20–35 €</strong></td><td>Decision</td><td>Lower</td><td>jetzt</td></tr>
+            <tr><td>Flagship</td><td>Vintage-Styling 1:1 (beim Kauf angerechnet)</td><td>ca. 25–40 €</td><td>Decision / Retention</td><td>Lower / Loyalty</td><td>später</td></tr>
+            <tr><td>Retention</td><td>Friday Drop + Newsletter · Tausch &amp; Kauf</td><td>0 € · Gutschrift offen</td><td>Retention</td><td>Loyalty</td><td>jetzt</td></tr>
+            <tr><td>Advocacy</td><td>„Bring eine Freundin mit“</td><td>z. B. 5 € für beide</td><td>Advocacy</td><td>Loyalty</td><td>jetzt</td></tr>
+            <tr><td class="muted">später</td><td class="muted">Kiezguide (Tourist:innen) · Jahrzehnt-Probierpaket</td><td class="muted">0 € · 15–20 €</td><td></td><td></td><td class="muted">später</td></tr>
+          </tbody>
+        </table></div>
+      </dd>
+      <dt>Door Opener</dt><dd>„Reservier online, probier im Laden an – kostenlos und ohne Kaufzwang.“ Geprüft: in 5 Sekunden verständlich ✅ · kleine Hürde ✅ · führt zum Signature Offer ✅ · wirkt nicht billig ✅</dd>
+      <dt>Nächster Schritt</dt><dd>Mittwoch: Preise final (Pricing), Formular + CRM für den Übergabepunkt.</dd>
+      <dt>Status</dt><dd><span class="status s-erste">Erste Version</span></dd>
+    </dl>
+  </article>
+
+  <!-- Kommerz-Map -->
+  <article class="module" id="m-kommerzmap">
+    <div class="module-head"><h3>Kommerz-Map</h3><span class="status s-erste">Erste Version</span></div>
+    <p class="question">Journey, Funnel und Product Ladder auf einer Seite.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Phase</th><th>Frage im Kopf</th><th>Angebot</th><th>Touchpoint / Seite</th><th>Nächster Schritt</th><th>Funnel-KPI</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Awareness</strong></td><td>„Geht das nur mir so?“</td><td>– (Wiedererkennen)</td><td>Reels · Start <code>/</code></td><td>Quiz starten</td><td>Reichweite, Profilbesuche, Follower</td></tr>
+        <tr><td><strong>Consideration</strong></td><td>„Wo kann ich vorher anprobieren, ohne Leder?“</td><td>Freebie: Stilguide</td><td>Google + Maps · KI · <code>/ueber-uns</code> · <code>/besuch-uns</code> · <code>/stilguide</code> · <code>/lp/stilguide</code></td><td>Stilguide holen = <strong>Übergabepunkt</strong></td><td><strong>Klicks von Google (Engpass)</strong> · Anmeldungen</td></tr>
+        <tr><td><strong>Decision</strong></td><td>„Sauber? Passt mir das? Warum hier?“</td><td>Door Opener · Signature 20–35 € · Tripwire · Order Bump</td><td><code>/stilguide/danke</code> · <code>/shop</code> · <code>/shop/[teil]</code> · <code>/warenkorb</code> · Laden</td><td>Reservieren → anprobieren → kaufen</td><td>Reservierungen, Abholquote, Käufe mit STILGUIDE10</td></tr>
+        <tr><td><strong>Retention</strong></td><td>„Hat sich das gelohnt?“</td><td>Friday Drop + Newsletter · Tausch &amp; Kauf</td><td>Willkommensmail (offen) · Friday Drop auf <code>/</code> · Instagram · Laden</td><td>Newsletter abonnieren / Teile tauschen</td><td>Wiederkaufrate, Öffnungsrate</td></tr>
+        <tr><td><strong>Advocacy</strong></td><td>„Muss ich meiner Freundin zeigen!“</td><td>„Bring eine Freundin mit“</td><td>Story (#AltbauVintage, offen) · Google-Bewertung (offen)</td><td>Code teilen, Story, Bewertung</td><td>Eingelöste Codes, Erwähnungen, Bewertungen</td></tr>
+      </tbody>
+    </table></div>
+  </article>
 </section>
 
 <section id="p3" aria-labelledby="h-p3">
@@ -995,6 +1138,25 @@ REGELN: Zielgruppe nie „alle“, ein Nutzen pro Satz, echte Alternative, keine
     window.addEventListener("hashchange", show);
     show();
   })();
+</script>
+<script type="module">
+  // Part 2: render the journey diagram with Mermaid (needs internet) once Part 2 is visible; show a note if it fails.
+  let done = false;
+  async function renderJourney() {
+    const p2 = document.getElementById("p2");
+    if (done || !p2.classList.contains("active")) return;
+    done = true;
+    try {
+      const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+      mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "loose", themeVariables: { fontSize: "15px" }, flowchart: { htmlLabels: true, wrappingWidth: 460, useMaxWidth: true } });
+      await mermaid.run({ querySelector: "#journey-mermaid" });
+    } catch (e) {
+      document.getElementById("journey-mermaid").hidden = true;
+      document.getElementById("journey-fallback").hidden = false;
+    }
+  }
+  window.addEventListener("hashchange", renderJourney);
+  renderJourney();
 </script>
 </body>
 </html>
